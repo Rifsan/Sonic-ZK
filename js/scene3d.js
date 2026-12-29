@@ -54,9 +54,9 @@ window.SonicZK = window.SonicZK || {};
   let assetsReady = false;
 
   let anchors = {
-    userPos: [-0.24, 0.0, 0.0],
+    userPos: [-0.30, 0.0, 0.0],
     userRotY: 0.0,
-    bystanderPos: [-1.12, 0.0, -0.62],
+    bystanderPos: [-1.18, 0.0, -0.62],
     bystanderRotY: -0.30,
     atmPos: [0.44, 0.0, 0.0],
     atmRotY: Math.PI,
@@ -64,6 +64,8 @@ window.SonicZK = window.SonicZK || {};
     cashSlotWorld: [0.261, 0.937, 0.0],
     cashOutWorld: [0.096, 0.932, 0.0],
     atmScreenCenterWorld: [0.431, 1.510, 0.0],
+    whiteCanePos: [0.36, 0.0, 0.44],
+    whiteCaneRotEuler: [-0.0908, 0.0, -0.0611],
     cashGrabNormTime: 0.52,
     cashSlideEndNormTime: 0.42
   };
@@ -86,6 +88,9 @@ window.SonicZK = window.SonicZK || {};
   let phoneScreenMesh = null;
   let glassesObj = null;
   let phoneObj = null;
+  let whiteCaneObj = null;
+  let clickerObj = null;
+  let distLineObj = null;
   let nfcPulseRing = null;
   let earWavesLeft = [];
   let earWavesRight = [];
@@ -105,7 +110,6 @@ window.SonicZK = window.SonicZK || {};
   const _tmpV2 = new THREE.Vector3();
   const _tmpQ1 = new THREE.Quaternion();
   const _tmpQ2 = new THREE.Quaternion();
-  const GLASSES_BASE_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.5, 0));
 
   /* ----------------------------------------------------------------------
      CanvasTextures (Figma Screen A/B/C & Mobile Companion)
@@ -261,15 +265,18 @@ window.SonicZK = window.SonicZK || {};
     root.updateMatrixWorld(true);
 
     const bones = {
+      hips: findBone(root, "hips"),
       head: findBone(root, "head"),
       leftHand: findBone(root, "lefthand"),
       rightHand: findBone(root, "righthand"),
       rightIndex: findBone(root, "righthandindex1")
     };
-    const headRestWorldQInv = new THREE.Quaternion();
-    if (bones.head) {
-      bones.head.getWorldQuaternion(headRestWorldQInv).invert();
-    }
+    const restQInv = {};
+    ["hips", "head", "leftHand", "rightHand"].forEach(function (k) {
+      const q = new THREE.Quaternion();
+      if (bones[k]) bones[k].getWorldQuaternion(q).invert();
+      restQInv[k] = q;
+    });
 
     const mixer = new THREE.AnimationMixer(root);
     const actions = {};
@@ -287,7 +294,7 @@ window.SonicZK = window.SonicZK || {};
       currentAction: null,
       currentName: null,
       bones: bones,
-      headRestWorldQInv: headRestWorldQInv
+      restQInv: restQInv
     };
   }
 
@@ -448,7 +455,9 @@ window.SonicZK = window.SonicZK || {};
       loadOne("assets/models/bystander-human.glb"),
       loadOne("assets/models/atm-kiosk.glb"),
       loadOne("assets/models/smart-glasses.glb"),
-      loadOne("assets/models/smartphone.glb")
+      loadOne("assets/models/smartphone.glb"),
+      loadOne("assets/models/white-cane.glb"),
+      loadOne("assets/models/pocket-clicker.glb")
     ]).then(function (results) {
       if (results[0]) anchors = Object.assign(anchors, results[0]);
       const userGltf = results[1];
@@ -456,37 +465,46 @@ window.SonicZK = window.SonicZK || {};
       const atmGltf = results[3];
       const glassesGltf = results[4];
       const phoneGltf = results[5];
+      const whiteCaneGltf = results[6];
+      const clickerGltf = results[7];
 
       userActor = setupActor(userGltf, anchors.userPos, anchors.userRotY || 0);
       bystanderActor = setupActor(bystanderGltf, anchors.bystanderPos, anchors.bystanderRotY || -0.3);
 
-      // Attach precision Bone-Conduction Smart Glasses (updated cleanly every frame from Head bone world transform)
+      // Keep floor distance line synced with exact anchors
+      if (distLineObj) {
+        distLineObj.geometry.setFromPoints([
+          new THREE.Vector3(anchors.userPos[0], 0.008, anchors.userPos[2]),
+          new THREE.Vector3(anchors.bystanderPos[0], 0.008, anchors.bystanderPos[2])
+        ]);
+        distLineObj.computeLineDistances();
+      }
+
+      // Attach bespoke face-fitted Bone-Conduction Smart Glasses (built in Head rest-origin space!)
       glassesObj = glassesGltf.scene;
-      glassesObj.scale.setScalar(1.06);
       glassesObj.traverse(function (o) {
         if (o.isMesh && o.name.includes("Lens_")) {
           o.material = new THREE.MeshPhysicalMaterial({
-            color: 0x20242C, roughness: 0.08, metalness: 0.1,
-            transparent: true, opacity: 0.42
+            color: 0x1E222A, roughness: 0.06, metalness: 0.08,
+            transparent: true, opacity: 0.34
           });
         }
       });
       scene.add(glassesObj);
 
-      // Subtle Edge-AI micro-camera FOV cone attached to glasses frame (points forward toward hand)
-      const coneGeo = new THREE.ConeGeometry(0.20, 0.56, 28, 1, true);
+      // Subtle Edge-AI micro-camera FOV cone pointing forward (+X) from right upper frame hinge!
+      const coneGeo = new THREE.ConeGeometry(0.18, 0.56, 28, 1, true);
       coneGeo.translate(0, -0.28, 0);
-      coneGeo.rotateX(-Math.PI * 0.48);
+      coneGeo.rotateZ(Math.PI * 0.36);
       fovCone = new THREE.Mesh(
         coneGeo,
         new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.065, side: THREE.DoubleSide, depthWrite: false })
       );
-      fovCone.position.set(0.055, 0.005, 0.085);
+      fovCone.position.set(0.112, 0.078, 0.065);
       glassesObj.add(fovCone);
 
-      // Attach Companion Smartphone (updated every frame from LeftHand world position)
+      // Attach palm-local Companion Smartphone (built in LeftHand rest-origin space!)
       phoneObj = phoneGltf.scene;
-      phoneObj.scale.setScalar(1.02);
       phoneObj.traverse(function (o) {
         if (o.isMesh) {
           o.castShadow = true;
@@ -497,6 +515,24 @@ window.SonicZK = window.SonicZK || {};
         }
       });
       scene.add(phoneObj);
+
+      // Attach tactile Pocket Clicker fob (built in Hips rest-origin space at right pocket!)
+      clickerObj = clickerGltf.scene;
+      clickerObj.traverse(function (o) {
+        if (o.isMesh) o.castShadow = true;
+      });
+      scene.add(clickerObj);
+
+      // Realistic 4-section Folding White Cane leaning cleanly beside ATM right side panel
+      whiteCaneObj = whiteCaneGltf.scene;
+      const wp = anchors.whiteCanePos || [0.36, 0.0, 0.44];
+      const wr = anchors.whiteCaneRotEuler || [-0.0908, 0.0, -0.0611];
+      whiteCaneObj.position.set(wp[0], wp[1], wp[2]);
+      whiteCaneObj.rotation.set(wr[0], wr[1], wr[2]);
+      whiteCaneObj.traverse(function (o) {
+        if (o.isMesh) o.castShadow = true;
+      });
+      scene.add(whiteCaneObj);
 
       // ATM-SMD-04 Kiosk (Tripo realistic brushed-silver + plinth + crisp ATM_Screen plane)
       atmGroup = atmGltf.scene;
@@ -518,24 +554,6 @@ window.SonicZK = window.SonicZK || {};
         }
       });
       scene.add(atmGroup);
-
-      // Complementary White Cane resting neatly beside user's left foot
-      const caneGroup = new THREE.Group();
-      const caneShaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.007, 0.008, 1.00, 14),
-        new THREE.MeshStandardMaterial({ color: 0xF7F3EE, roughness: 0.3 })
-      );
-      caneShaft.castShadow = true;
-      caneGroup.add(caneShaft);
-      const caneTip = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.008, 0.010, 0.16, 14),
-        new THREE.MeshStandardMaterial({ color: 0xA83E2B, roughness: 0.35 })
-      );
-      caneTip.position.y = -0.56;
-      caneGroup.add(caneTip);
-      caneGroup.position.set(anchors.userPos[0] + 0.04, 0.64, 0.30);
-      caneGroup.rotation.set(0.08, 0, -0.14);
-      scene.add(caneGroup);
 
       // Asymmetric bone-conduction acoustic wave rings (follow Head bone temples!)
       for (let i = 0; i < 2; i++) {
@@ -652,52 +670,55 @@ window.SonicZK = window.SonicZK || {};
         }
       }
 
-      // Attach smart glasses dynamically to Head bone using delta rotation from rest pose
+      // Rigid bone-delta lock: face-fitted Smart Glasses (Head rest-origin space!)
       if (glassesObj && userActor.bones.head) {
         userActor.bones.head.getWorldPosition(_tmpV1);
         userActor.bones.head.getWorldQuaternion(_tmpQ1);
-        const deltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.headRestWorldQInv);
-        _tmpV2.set(0.054, 0.068, 0.0).applyQuaternion(deltaQ);
-        glassesObj.position.copy(_tmpV1).add(_tmpV2);
-        glassesObj.quaternion.copy(deltaQ).multiply(GLASSES_BASE_Q);
+        const headDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.head);
+        glassesObj.position.copy(_tmpV1);
+        glassesObj.quaternion.copy(headDeltaQ);
 
-        // Keep acoustic waves locked directly to user's temples!
+        // Acoustic waves locked cleanly to the exact sculpted BonePod transducers!
         earWavesLeft.forEach(function (m, i) {
-          _tmpV2.set(-0.01, 0.064, -0.13).applyQuaternion(deltaQ);
+          _tmpV2.set(0.038, 0.053, -0.105).applyQuaternion(headDeltaQ);
           m.position.copy(_tmpV1).add(_tmpV2);
           const showW = stage >= 2;
           m.visible = showW;
           if (!showW) return;
           const lScale = activeDir === "left" ? 1.0 : (activeDir === "center" ? 0.72 : 0.25);
           const p = (t * 0.95 + i * 0.5) % 1;
-          m.scale.setScalar((0.7 + p * 0.85) * (0.7 + lScale * 0.5));
+          m.scale.setScalar((0.68 + p * 0.80) * (0.7 + lScale * 0.5));
           m.material.opacity = (1 - p) * 0.78 * lScale;
         });
         earWavesRight.forEach(function (m, i) {
-          _tmpV2.set(-0.01, 0.064, 0.13).applyQuaternion(deltaQ);
+          _tmpV2.set(0.038, 0.053, 0.105).applyQuaternion(headDeltaQ);
           m.position.copy(_tmpV1).add(_tmpV2);
           const showW = stage >= 2;
           m.visible = showW;
           if (!showW) return;
           const rScale = activeDir === "right" ? 1.0 : (activeDir === "center" ? 0.72 : 0.25);
           const p = (t * 0.95 + i * 0.5) % 1;
-          m.scale.setScalar((0.7 + p * 0.85) * (0.7 + rScale * 0.5));
+          m.scale.setScalar((0.68 + p * 0.80) * (0.7 + rScale * 0.5));
           m.material.opacity = (1 - p) * 0.78 * rScale;
         });
       }
 
-      // Attach companion smartphone dynamically to LeftHand bone (seated inside palm)
+      // Rigid bone-delta lock: palm-local Smartphone (LeftHand rest-origin space!)
       if (phoneObj && userActor.bones.leftHand) {
         userActor.bones.leftHand.getWorldPosition(_tmpV1);
         userActor.bones.leftHand.getWorldQuaternion(_tmpQ1);
-        phoneObj.position.set(_tmpV1.x + 0.048, _tmpV1.y - 0.022, _tmpV1.z + 0.006);
-        if (stage === 2) {
-          phoneObj.rotation.set(Math.PI * 0.5, 0.04, Math.PI * 0.5);
-        } else if (stage === 5) {
-          phoneObj.rotation.set(Math.PI * 0.36, -0.1, Math.PI * 0.5);
-        } else {
-          phoneObj.rotation.set(Math.PI * 0.44, 0.08, Math.PI * 0.5);
-        }
+        const lHandDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.leftHand);
+        phoneObj.position.copy(_tmpV1);
+        phoneObj.quaternion.copy(lHandDeltaQ);
+      }
+
+      // Rigid bone-delta lock: tactile Pocket Clicker (Hips rest-origin space!)
+      if (clickerObj && userActor.bones.hips) {
+        userActor.bones.hips.getWorldPosition(_tmpV1);
+        userActor.bones.hips.getWorldQuaternion(_tmpQ1);
+        const hipsDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.hips);
+        clickerObj.position.copy(_tmpV1);
+        clickerObj.quaternion.copy(hipsDeltaQ);
       }
 
       // Dynamic ATM Screen A/B/C & Phone Screen
@@ -761,14 +782,20 @@ window.SonicZK = window.SonicZK || {};
             banknoteGroup.rotation.set(0, 0, 0);
           } else if (userActor.bones.rightHand) {
             userActor.bones.rightHand.getWorldPosition(_tmpV1);
-            banknoteGroup.position.set(_tmpV1.x + 0.035, _tmpV1.y - 0.012, _tmpV1.z + 0.015);
-            banknoteGroup.rotation.set(0.25, 0.2, 0.45);
+            userActor.bones.rightHand.getWorldQuaternion(_tmpQ1);
+            const rHandDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.rightHand);
+            _tmpV2.set(0.01, -0.015, 0.068).applyQuaternion(rHandDeltaQ);
+            banknoteGroup.position.copy(_tmpV1).add(_tmpV2);
+            banknoteGroup.quaternion.copy(rHandDeltaQ);
           }
         } else if (stage === 7 && userActor.bones.rightHand) {
           banknoteGroup.visible = true;
           userActor.bones.rightHand.getWorldPosition(_tmpV1);
-          banknoteGroup.position.set(_tmpV1.x + 0.035, _tmpV1.y - 0.012, _tmpV1.z + 0.015);
-          banknoteGroup.rotation.set(0.25, 0.2, 0.45);
+          userActor.bones.rightHand.getWorldQuaternion(_tmpQ1);
+          const rHandDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.rightHand);
+          _tmpV2.set(0.01, -0.015, 0.068).applyQuaternion(rHandDeltaQ);
+          banknoteGroup.position.copy(_tmpV1).add(_tmpV2);
+          banknoteGroup.quaternion.copy(rHandDeltaQ);
         } else {
           banknoteGroup.visible = false;
         }
@@ -853,15 +880,15 @@ window.SonicZK = window.SonicZK || {};
       plinth.receiveShadow = true;
       scene.add(plinth);
 
-      const distLine = new THREE.Line(
+      distLineObj = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(-0.24, 0.008, 0),
-          new THREE.Vector3(-1.12, 0.008, -0.62)
+          new THREE.Vector3(-0.30, 0.008, 0),
+          new THREE.Vector3(-1.18, 0.008, -0.62)
         ]),
         new THREE.LineDashedMaterial({ color: 0xA83E2B, dashSize: 0.08, gapSize: 0.06 })
       );
-      distLine.computeLineDistances();
-      scene.add(distLine);
+      distLineObj.computeLineDistances();
+      scene.add(distLineObj);
 
       atmTextures = { A: makeAtmTexture("A"), B: makeAtmTexture("B"), C: makeAtmTexture("C") };
       phoneTextures = { light: makePhoneTexture("light"), dark: makePhoneTexture("dark"), auth: makePhoneTexture("auth") };
