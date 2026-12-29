@@ -1,11 +1,20 @@
-# SONIC-ZK
+# SONIC-ZK (Early Concept)
 
-Purwarupa aplikasi web simulasi untuk **SONIC-ZK** (*Screenless Acoustic-AR & Zero-Knowledge Payments*): integrasi audio spasial *bone-conduction*, pemrosesan mikro-gestur *Edge-AI* lokal di smartphone, dan bukti kriptografis *Zero-Knowledge* guna menjaga privasi transaksi finansial penyandang netra di terminal pembayaran publik (POS/ATM layar sentuh datar).
+Purwarupa **konsep awal (*early concept*)** berbentuk simulasi aplikasi web interaktif untuk **SONIC-ZK** (*Screenless Acoustic-AR & Zero-Knowledge Payments*): gagasan integrasi audio spasial *bone-conduction*, pemrosesan mikro-gestur *Edge-AI* lokal di smartphone, dan bukti kriptografis *Zero-Knowledge* guna menjaga privasi transaksi finansial penyandang netra di terminal pembayaran publik (POS/ATM layar sentuh datar).
 
-Seluruh modul berjalan **100% lokal di browser** tanpa dependensi eksternal maupun *build step*.
+Repositori ini dirancang sebagai **simulasi pembuktian konsep (*proof-of-concept*)** pendukung proposal essai — bukan aplikasi perbankan produksi. Seluruh modul berjalan **100% lokal di browser** tanpa dependensi eksternal maupun *build step*.
 
 - **Demo Langsung (GitHub Pages):** https://rifsan.github.io/Sonic-ZK/
 - **Repositori:** https://github.com/Rifsan/Sonic-ZK
+
+## Batasan Konsep Awal (Early Concept Scope)
+
+| Komponen | Disimulasikan di Browser (Saat Ini) | Tahap Implementasi Lanjutan |
+| :--- | :--- | :--- |
+| **Audio Spasial 3D** | Web Audio API *stereo panning*, `speechSynthesis`, dan uji mode 1 m | Perangkat *bone-conduction* fisik dengan HRTF penuh |
+| **Mikro-Gestur & EEG** | Visualisasi 21 titik tangan, kontrol tombol/keyboard, dan slider beban EEG | Kamera micro-ToF, model AI lokal NPU smartphone, dan headband EEG non-invasif |
+| **Zero-Knowledge Proof** | Simulasi 3 *constraint* berbasis SHA-256 dengan pemisahan *witness* vs *payload* publik | Sirkuit Groth16 / PLONK nyata dan verifier *on-chain* |
+| **Terminal ATM & NFC** | Layar virtual Screen A / B / C dan *handshake challenge nonce* lokal | Komunikasi NFC ISO/IEC 14443 / BLE fallback pada terminal POS/ATM fisik |
 
 ## Fitur Utama
 

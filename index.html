@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="description" content="Purwarupa SONIC-ZK: simulasi pembayaran nirlayar berbasis audio spasial bone-conduction, AI mikro-gestur lokal, bukti Zero-Knowledge, tutorial pengujian, dan peraga animasi 3D." />
-  <title>SONIC-ZK — Pembayaran Nirlayar &amp; Zero-Knowledge</title>
+  <title>SONIC-ZK (Early Concept) — Simulasi Pembayaran Nirlayar &amp; Zero-Knowledge</title>
 
   <link rel="stylesheet" href="css/tokens.css" />
   <link rel="stylesheet" href="css/layout.css" />
@@ -33,8 +33,8 @@
             </span>
           </div>
           <div class="brand-text">
-            <span class="brand-title">SONIC-ZK</span>
-            <span class="brand-sub">Pembayaran Nirlayar Berbasis Audio Spasial &amp; Zero-Knowledge</span>
+            <span class="brand-title">SONIC-ZK <span class="badge badge-plum" style="font-size:0.62rem;padding:0.1rem 0.42rem">EARLY CONCEPT</span></span>
+            <span class="brand-sub">Konsep Awal · Simulasi Pembayaran Nirlayar &amp; Zero-Knowledge</span>
           </div>
         </div>
 
@@ -62,7 +62,7 @@
       <section id="panel-simulasi" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-simulasi">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Purwarupa Transaksi Interaktif</div>
+            <div class="view-eyebrow"><span class="status-dot"></span> Early Concept · Simulasi Alur Transaksi</div>
             <h1 class="view-title">Simulasi SONIC-ZK</h1>
             <p class="view-lead">
               Uji alur penarikan tunai dan pembayaran nirlayar dari koneksi NFC hingga verifikasi bukti Zero-Knowledge 192 byte tanpa mengekspos PIN atau saldo di terminal publik.
@@ -621,7 +621,7 @@
       <section id="panel-demo3d" class="tab-panel" role="tabpanel" aria-labelledby="tab-demo3d">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Visualisasi 3D Interaktif</div>
+            <div class="view-eyebrow"><span class="status-dot"></span> Early Concept · Visualisasi 3D</div>
             <h1 class="view-title">Peraga 3D Penggunaan SONIC-ZK</h1>
             <p class="view-lead">
               Animasi 3D lima tahap untuk memperagakan posisi pengguna, kacamata bone-conduction, gestur udara, terminal ATM-SMD-04, dan jarak orang sebelah (1,0 m). Putar kamera dengan drag atau unduh tangkapan PNG untuk lampiran proposal essai.
@@ -875,6 +875,49 @@
         </div>
 
         <div id="arch-layer-cards" class="layer-cards-grid" aria-label="Ringkasan 4 lapis arsitektur"></div>
+
+        <div class="card" style="margin-top:1.25rem">
+          <div class="card-header">
+            <div>
+              <h2 class="card-title">Batasan Konsep Awal (Scope Simulasi vs Implementasi Lanjutan)</h2>
+              <p class="card-subtitle">Transparansi cakupan purwarupa konsep awal sebagai bukti pendukung proposal essai.</p>
+            </div>
+            <span class="badge badge-plum">Early Concept</span>
+          </div>
+          <div class="table-wrap">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Komponen</th>
+                  <th>Disimulasikan di Browser (Saat Ini)</th>
+                  <th>Tahap Implementasi Lanjutan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><strong>Audio Spasial 3D</strong></td>
+                  <td>Web Audio API stereo panning + <em>speechSynthesis</em> &amp; uji mode 1 m</td>
+                  <td>Transduser <em>bone-conduction</em> fisik dengan HRTF penuh</td>
+                </tr>
+                <tr>
+                  <td><strong>Mikro-Gestur &amp; EEG</strong></td>
+                  <td>Visualisasi 21 titik tangan + kontrol tombol/keyboard &amp; slider EEG</td>
+                  <td>Kamera micro-ToF, model AI lokal NPU smartphone, &amp; headband EEG</td>
+                </tr>
+                <tr>
+                  <td><strong>Zero-Knowledge Proof</strong></td>
+                  <td>Simulasi sirkuit 3 constraint berbasis SHA-256 &amp; pemisahan payload</td>
+                  <td>Sirkuit zk-SNARK Groth16 / PLONK nyata &amp; verifier <em>on-chain</em></td>
+                </tr>
+                <tr>
+                  <td><strong>Terminal ATM &amp; NFC</strong></td>
+                  <td>Layar virtual Screen A / B / C &amp; handshake challenge nonce lokal</td>
+                  <td>Protokol ISO/IEC 14443 NFC / BLE fallback pada terminal POS/ATM fisik</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </section>
 
       <!-- ==================================================================
@@ -997,7 +1040,7 @@
 
     <footer class="app-footer">
       <div class="footer-inner">
-        <span><strong>SONIC-ZK</strong> — Purwarupa HTML, CSS, JavaScript, Web Audio API, dan SHA-256.</span>
+        <span><strong>SONIC-ZK (Early Concept)</strong> — Purwarupa simulasi konsep awal berbasis HTML, CSS, JavaScript, Web Audio API, dan SHA-256.</span>
         <span>Seluruh verifikasi Zero-Knowledge, audio spasial, dan animasi 3D berjalan lokal di browser.</span>
       </div>
     </footer>
