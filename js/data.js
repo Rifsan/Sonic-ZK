@@ -236,26 +236,38 @@ window.SonicZK.DATA = {
     {
       stage: 2,
       code: "02",
-      title: "Tap NFC & Mode Privasi",
-      caption: "Smartphone didekatkan ke pad NFC pada meja ATM. Layar terminal langsung beralih ke Screen B (gelap)."
+      title: "Tap NFC & Privasi",
+      caption: "Tangan kiri menurunkan smartphone tepat ke pad NFC pada meja ATM. Layar terminal langsung terkunci ke Screen B (gelap)."
     },
     {
       stage: 3,
       code: "03",
       title: "Menu Spasial 3 Arah",
-      caption: "Tiga pilihan melayang (Kiri: Tarik Tunai · Tengah: Cek Saldo · Kanan: Bayar) dipandu suara dan getaran asimetris."
+      caption: "Tangan kanan menyapu 3 sektor udara (Kiri: Tarik Tunai · Tengah: Cek Saldo · Kanan: Bayar) disertai micro-pinch dan audio bone-conduction."
     },
     {
       stage: 4,
       code: "04",
-      title: "Verifikasi Lokal & Bukti 192 B",
-      caption: "Otorisasi Sidik Jari HP / Pola Gestur / Tombol Saku membuka bukti zk-SNARK 192 byte tanpa mengirim data biometrik."
+      title: "Pilih Nominal Privat",
+      caption: "Konfirmasi nominal Rp 500.000 dengan double micro-pinch di dalam kerucut kamera Edge-AI tanpa menyentuh kaca ATM."
     },
     {
       stage: 5,
       code: "05",
-      title: "Verifikasi & Pencairan Tunai",
-      caption: "ATM menampilkan Screen C (Verified) dan uang keluar dari slot penarikan; nullifier dicatat anonim."
+      title: "Verifikasi & ZK 192 B",
+      caption: "Ibu jari kanan menyentuh sensor sidik jari HP di tangan kiri, lalu bukti zk-SNARK 192 byte meluncur ke ATM (0 bit biometrik dikirim)."
+    },
+    {
+      stage: 6,
+      code: "06",
+      title: "Ambil Uang di Slot",
+      caption: "ATM menampilkan Screen C (Verified). Lembaran uang keluar dari slot dispenser dan digenggam tangan kanan ke dekat tubuh."
+    },
+    {
+      stage: 7,
+      code: "07",
+      title: "Selesai & Uji Bystander",
+      caption: "Pengguna memegang uang dan ponsel dengan tenang; orang di sebelah menoleh ke layar gelap karena 0 dB audio bocor dan tidak ada PIN."
     }
   ],
 

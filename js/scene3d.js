@@ -1,11 +1,13 @@
 /* ==========================================================================
-   SONIC-ZK Real WebGL PBR 3D Demonstration (Three.js v0.170.0 + Local GLB)
-   Uses the user's own rigged 3D characters exported from Blender 5.1:
-   - assets/models/user-human.glb       (Sensei / Pak Guru — Main User)
-   - assets/models/bystander-human.glb  (Bu Guru — Bystander at 1.0 m)
-   - assets/models/atm-kiosk.glb        (Beveled ATM-SMD-04)
-   - assets/models/smart-glasses.glb    (Bone-Conduction Eyewear)
+   SONIC-ZK Real WebGL PBR 3D Demonstration (Three.js v0.170.0 + Tripo 3D)
+   Uses realistic Tripo-generated & Mixamo-rigged 3D assets with 7 skeletal
+   practice animation clips baked in Blender 5.1 (THREE.AnimationMixer):
+   - assets/models/user-human.glb       (7 clips: 01_Ready .. 07_Complete)
+   - assets/models/bystander-human.glb  (2 clips: Bystander_Idle / Peek)
+   - assets/models/atm-kiosk.glb        (Tripo flat-glass ATM + plinth)
+   - assets/models/smart-glasses.glb    (Precision Bone-Conduction Eyewear)
    - assets/models/smartphone.glb       (Companion Smartphone)
+   - assets/models/scene-anchors.json   (Measured millimeter world anchors)
    ========================================================================== */
 
 import * as THREE from "three";
@@ -18,6 +20,17 @@ window.SonicZK = window.SonicZK || {};
 (function () {
   "use strict";
 
+  const TOTAL_STAGES = 7;
+  const USER_CLIP_NAMES = [
+    "01_Ready",
+    "02_NFC_Tap",
+    "03_Spatial_Menu",
+    "04_Nominal_Select",
+    "05_Local_Auth_ZKP",
+    "06_Cash_Dispense",
+    "07_Complete"
+  ];
+
   let canvas = null;
   let renderer = null;
   let scene = null;
@@ -26,34 +39,53 @@ window.SonicZK = window.SonicZK || {};
   let pmrem = null;
   let clock = new THREE.Clock();
   let overlayLayer = null;
+  let progressFill = null;
 
   let width = 920;
-  let height = 490;
+  let height = 470;
   let stage = 1;
   let activeDir = "left";
   let isPlaying = true;
+  let playbackSpeed = 1.0;
   let showLabels = true;
   let stageElapsed = 0;
   let onStageChangeCb = null;
   let rafId = null;
   let assetsReady = false;
 
-  /* Camera presets (user at x=-0.88 facing +X, ATM at x=+0.88 facing -X) */
+  let anchors = {
+    userPos: [-0.24, 0.0, 0.0],
+    userRotY: 0.0,
+    bystanderPos: [-1.12, 0.0, -0.62],
+    bystanderRotY: -0.30,
+    atmPos: [0.44, 0.0, 0.0],
+    atmRotY: Math.PI,
+    nfcPadWorld: [0.136, 0.900, 0.0],
+    cashSlotWorld: [0.261, 0.937, 0.0],
+    cashOutWorld: [0.096, 0.932, 0.0],
+    atmScreenCenterWorld: [0.431, 1.510, 0.0],
+    cashGrabNormTime: 0.52,
+    cashSlideEndNormTime: 0.42
+  };
+
+  /* Camera presets centered on the realistic Tripo ATM interaction */
   const CAM_PRESETS = {
-    iso:       { pos: new THREE.Vector3(-0.32, 2.02, 4.18), target: new THREE.Vector3(-0.08, 1.05, 0.0) },
-    side:      { pos: new THREE.Vector3(0.05, 1.48, 3.85),  target: new THREE.Vector3(0.02, 1.05, 0.0) },
-    user:      { pos: new THREE.Vector3(-2.15, 1.72, 1.42), target: new THREE.Vector3(0.55, 1.24, 0.0) },
-    bystander: { pos: new THREE.Vector3(-2.95, 1.88, -1.75),target: new THREE.Vector3(0.18, 1.10, 0.0) }
+    iso:       { pos: new THREE.Vector3(-0.62, 1.92, 3.68), target: new THREE.Vector3(-0.14, 1.08, -0.06) },
+    side:      { pos: new THREE.Vector3(-0.04, 1.38, 3.30), target: new THREE.Vector3(-0.06, 1.12, 0.0) },
+    user:      { pos: new THREE.Vector3(-1.32, 1.66, 0.96), target: new THREE.Vector3(0.42, 1.28, 0.0) },
+    bystander: { pos: new THREE.Vector3(-2.12, 1.72, -1.62), target: new THREE.Vector3(0.08, 1.12, 0.0) }
   };
 
   let camLerpTarget = null;
 
-  /* Scene actor refs */
+  /* Actors, Mixers & Props */
   let userActor = null;
   let bystanderActor = null;
   let atmGroup = null;
   let atmScreenMesh = null;
   let phoneScreenMesh = null;
+  let glassesObj = null;
+  let phoneObj = null;
   let nfcPulseRing = null;
   let earWavesLeft = [];
   let earWavesRight = [];
@@ -69,7 +101,11 @@ window.SonicZK = window.SonicZK || {};
   let atmTextures = {};
   let phoneTextures = {};
 
-  function lerp(a, b, t) { return a + (b - a) * t; }
+  const _tmpV1 = new THREE.Vector3();
+  const _tmpV2 = new THREE.Vector3();
+  const _tmpQ1 = new THREE.Quaternion();
+  const _tmpQ2 = new THREE.Quaternion();
+  const GLASSES_BASE_Q = new THREE.Quaternion().setFromEuler(new THREE.Euler(0, Math.PI * 0.5, 0));
 
   /* ----------------------------------------------------------------------
      CanvasTextures (Figma Screen A/B/C & Mobile Companion)
@@ -81,26 +117,26 @@ window.SonicZK = window.SonicZK || {};
 
     if (mode === "A") {
       g.fillStyle = "#F7F3EE"; g.fillRect(0, 0, 640, 512);
-      g.fillStyle = "#4E3342"; g.fillRect(0, 0, 640, 68);
+      g.fillStyle = "#4E3342"; g.fillRect(0, 0, 640, 72);
       g.fillStyle = "#F7F3EE"; g.font = "700 20px ui-monospace, Consolas, monospace";
-      g.fillText("ATM-SMD-04 · SONIC-ZK ENABLED", 32, 42);
+      g.fillText("ATM-SMD-04 · SONIC-ZK ENABLED", 32, 44);
       g.fillStyle = "#84777C"; g.font = "700 16px ui-monospace, Consolas, monospace";
-      g.fillText("SCREEN A / READY", 40, 140);
+      g.fillText("SCREEN A / READY", 40, 144);
       g.fillStyle = "#1F181B"; g.font = "800 54px Inter, sans-serif";
-      g.fillText("Tap Smartphone", 40, 210);
-      g.fillText("to Begin", 40, 272);
+      g.fillText("Tap Smartphone", 40, 214);
+      g.fillText("to Begin", 40, 276);
       g.fillStyle = "#685D62"; g.font = "500 21px Inter, sans-serif";
-      g.fillText("Continue privately on your eyewear.", 40, 326);
-      g.fillStyle = "#EAE2D8"; g.fillRect(430, 130, 172, 230);
-      g.strokeStyle = "#4E3342"; g.lineWidth = 4; g.strokeRect(466, 176, 100, 122);
+      g.fillText("Continue privately on your eyewear.", 40, 332);
+      g.fillStyle = "#EAE2D8"; g.fillRect(430, 134, 172, 230);
+      g.strokeStyle = "#4E3342"; g.lineWidth = 4; g.strokeRect(466, 180, 100, 122);
       g.fillStyle = "#4E3342"; g.font = "700 14px ui-monospace, Consolas, monospace";
-      g.fillText("NFC PAD 01", 470, 336);
+      g.fillText("NFC PAD 01", 470, 340);
     } else if (mode === "B") {
       g.fillStyle = "#121112"; g.fillRect(0, 0, 640, 512);
       g.strokeStyle = "#342E31"; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(32, 72); g.lineTo(608, 72); g.stroke();
+      g.beginPath(); g.moveTo(32, 74); g.lineTo(608, 74); g.stroke();
       g.fillStyle = "#9F969A"; g.font = "700 18px ui-monospace, Consolas, monospace";
-      g.fillText("ATM-SMD-04 · PRIVACY MODE", 32, 46);
+      g.fillText("ATM-SMD-04 · PRIVACY MODE", 32, 48);
       g.strokeStyle = "#967486"; g.lineWidth = 4;
       g.strokeRect(56, 152, 160, 180);
       g.strokeRect(102, 224, 68, 56);
@@ -115,9 +151,9 @@ window.SonicZK = window.SonicZK || {};
     } else {
       g.fillStyle = "#F1E8ED"; g.fillRect(0, 0, 640, 512);
       g.strokeStyle = "#CAB8C2"; g.lineWidth = 2;
-      g.beginPath(); g.moveTo(32, 72); g.lineTo(608, 72); g.stroke();
+      g.beginPath(); g.moveTo(32, 74); g.lineTo(608, 74); g.stroke();
       g.fillStyle = "#4E3342"; g.font = "700 18px ui-monospace, Consolas, monospace";
-      g.fillText("ATM-SMD-04 · CASH DISPENSE", 32, 46);
+      g.fillText("ATM-SMD-04 · CASH DISPENSE", 32, 48);
       g.fillStyle = "#1F6E53"; g.font = "700 18px ui-monospace, Consolas, monospace";
       g.fillText("✓ SCREEN C / ZKP VERIFIED", 40, 162);
       g.fillStyle = "#4E3342"; g.font = "800 50px Inter, sans-serif";
@@ -128,25 +164,36 @@ window.SonicZK = window.SonicZK || {};
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
     return tex;
   }
 
-  function makePhoneTexture(dark) {
+  function makePhoneTexture(mode) {
     const c = document.createElement("canvas");
     c.width = 256; c.height = 512;
     const g = c.getContext("2d");
+    const dark = mode === "dark";
     g.fillStyle = dark ? "#121112" : "#F7F3EE";
     g.fillRect(0, 0, 256, 512);
     g.fillStyle = dark ? "#F3EEF0" : "#4E3342";
     g.font = "700 22px ui-monospace, Consolas, monospace";
     g.fillText("SONIC-ZK", 24, 58);
+
     if (dark) {
       g.fillStyle = "#967486";
       for (let i = 0; i < 19; i++) {
         const h = 18 + Math.sin(i * 0.7) * 28 + 30;
-        g.fillRect(26 + i * 11, 256 - h / 2, 6, h);
+        g.fillRect(26 + i * 11, 240 - h / 2, 6, h);
       }
       g.fillStyle = "#A83E2B"; g.fillRect(20, 420, 216, 58);
+    } else if (mode === "auth") {
+      g.fillStyle = "#4E3342";
+      g.font = "800 24px Inter, sans-serif";
+      g.fillText("Verify Local", 24, 150);
+      g.strokeStyle = "#1F6E53"; g.lineWidth = 6;
+      g.beginPath(); g.arc(128, 280, 52, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(128, 280, 32, 0.2, Math.PI * 1.8); g.stroke();
+      g.fillStyle = "#1F6E53"; g.fillRect(20, 420, 216, 58);
     } else {
       g.fillStyle = "#EAE2D8"; g.fillRect(24, 150, 208, 170);
       g.fillStyle = "#4E3342"; g.fillRect(20, 420, 216, 58);
@@ -180,170 +227,86 @@ window.SonicZK = window.SonicZK || {};
   }
 
   /* ----------------------------------------------------------------------
-     Rig-Agnostic Auto-Rig Pro / Mixamo Bone Normalization & Quaternion Aim
+     Bone Lookup & Rigged Actor Builder (THREE.AnimationMixer)
      ---------------------------------------------------------------------- */
-  function findBoneByCandidates(root, candidates) {
+  function findBone(root, suffix) {
+    const target = suffix.toLowerCase();
     let found = null;
-    root.traverse(function (obj) {
-      if (found || !obj.isBone) return;
-      const n = obj.name.toLowerCase();
-      for (let i = 0; i < candidates.length; i++) {
-        if (n === candidates[i] || n.endsWith(":" + candidates[i])) {
-          found = obj;
-          return;
-        }
+    root.traverse(function (o) {
+      if (found || !o.isBone) return;
+      const n = o.name.toLowerCase();
+      if (n === target || n.endsWith(":" + target) || n === "mixamorig" + target) {
+        found = o;
       }
     });
     return found;
   }
 
-  function normalizeCharacter(gltfScene, targetHeight, pos, rotY) {
-    const wrapper = new THREE.Group();
-    wrapper.add(gltfScene);
-
-    // Ensure proper shadows & double-sided cloth/hair/hijab shells
-    gltfScene.traverse(function (o) {
+  function setupActor(gltf, posArr, rotY) {
+    const root = gltf.scene;
+    root.position.set(posArr[0], posArr[1], posArr[2]);
+    root.rotation.y = rotY;
+    root.traverse(function (o) {
       if (o.isMesh) {
         o.castShadow = true;
         o.receiveShadow = true;
         const mats = Array.isArray(o.material) ? o.material : [o.material];
         mats.forEach(function (m) {
           if (!m) return;
-          m.side = THREE.DoubleSide;
-          if (m.opacity < 0.05) {
-            m.transparent = true;
-            m.depthWrite = false;
-          }
+          if (m.roughness !== undefined) m.roughness = Math.max(0.35, m.roughness);
         });
       }
     });
-
-    wrapper.updateMatrixWorld(true);
-    const box = new THREE.Box3().setFromObject(gltfScene);
-    const size = new THREE.Vector3();
-    box.getSize(size);
-    const scale = size.y > 0.001 ? targetHeight / size.y : 1.0;
-
-    gltfScene.scale.setScalar(scale);
-    wrapper.updateMatrixWorld(true);
-
-    const box2 = new THREE.Box3().setFromObject(gltfScene);
-    gltfScene.position.y -= box2.min.y;
-    wrapper.position.copy(pos);
-    wrapper.rotation.y = rotY;
-    wrapper.updateMatrixWorld(true);
+    scene.add(root);
+    root.updateMatrixWorld(true);
 
     const bones = {
-      spine:     findBoneByCandidates(gltfScene, ["spine_02.x", "spine_02x", "spine_01.x", "spine1", "spine"]),
-      head:      findBoneByCandidates(gltfScene, ["head.x", "headx", "head"]),
-      armL:      findBoneByCandidates(gltfScene, ["c_arm_twist_offset.l", "c_arm_twist_offsetl", "arm_stretch.l", "leftarm"]),
-      forearmL:  findBoneByCandidates(gltfScene, ["forearm_stretch.l", "forearm_stretchl", "forearm.l", "leftforearm"]),
-      handL:     findBoneByCandidates(gltfScene, ["hand.l", "handl", "lefthand"]),
-      armR:      findBoneByCandidates(gltfScene, ["c_arm_twist_offset.r", "c_arm_twist_offsetr", "arm_stretch.r", "rightarm"]),
-      forearmR:  findBoneByCandidates(gltfScene, ["forearm_stretch.r", "forearm_stretchr", "forearm.r", "rightforearm"]),
-      handR:     findBoneByCandidates(gltfScene, ["hand.r", "handr", "righthand"])
+      head: findBone(root, "head"),
+      leftHand: findBone(root, "lefthand"),
+      rightHand: findBone(root, "righthand"),
+      rightIndex: findBone(root, "righthandindex1")
     };
+    const headRestWorldQInv = new THREE.Quaternion();
+    if (bones.head) {
+      bones.head.getWorldQuaternion(headRestWorldQInv).invert();
+    }
 
-    // Snapshot rest quaternions & world limb directions once
-    const rest = {};
-    const tmpA = new THREE.Vector3();
-    const tmpB = new THREE.Vector3();
-    Object.keys(bones).forEach(function (k) {
-      if (bones[k]) {
-        rest[k] = bones[k].quaternion.clone();
-      }
+    const mixer = new THREE.AnimationMixer(root);
+    const actions = {};
+    (gltf.animations || []).forEach(function (clip) {
+      const act = mixer.clipAction(clip);
+      act.enabled = true;
+      act.setLoop(THREE.LoopRepeat, Infinity);
+      actions[clip.name] = act;
     });
 
-    const limbDirs = {};
-    function recordDir(key, startBone, endBone) {
-      if (!startBone || !endBone) return;
-      startBone.getWorldPosition(tmpA);
-      endBone.getWorldPosition(tmpB);
-      limbDirs[key] = tmpB.sub(tmpA).normalize();
-    }
-    recordDir("armL", bones.armL, bones.forearmL);
-    recordDir("forearmL", bones.forearmL, bones.handL);
-    recordDir("armR", bones.armR, bones.forearmR);
-    recordDir("forearmR", bones.forearmR, bones.handR);
-
-    scene.add(wrapper);
-    return { wrapper: wrapper, gltfScene: gltfScene, scale: scale, bones: bones, rest: rest, limbDirs: limbDirs };
+    return {
+      root: root,
+      mixer: mixer,
+      actions: actions,
+      currentAction: null,
+      currentName: null,
+      bones: bones,
+      headRestWorldQInv: headRestWorldQInv
+    };
   }
 
-  /* Aim a bone so its segment points along targetWorldDir cleanly in any rig */
-  const _parentWorldQ = new THREE.Quaternion();
-  const _boneRestWorldQ = new THREE.Quaternion();
-  const _deltaWorldQ = new THREE.Quaternion();
-  const _desiredWorldQ = new THREE.Quaternion();
-  const _curWorldA = new THREE.Vector3();
-  const _curWorldB = new THREE.Vector3();
-  const _curWorldDir = new THREE.Vector3();
-
-  function aimLimbWorld(actor, boneKey, childKey, targetWorldDir, weight) {
-    const bone = actor.bones[boneKey];
-    const child = actor.bones[childKey];
-    if (!bone || !child || !actor.rest[boneKey]) return;
-
-    // Reset to rest before measuring cleanly so frames never accumulate drift
-    bone.quaternion.copy(actor.rest[boneKey]);
-    if (!bone.parent) return;
-    bone.parent.updateWorldMatrix(true, false);
-    bone.updateWorldMatrix(true, true);
-
-    bone.getWorldPosition(_curWorldA);
-    child.getWorldPosition(_curWorldB);
-    _curWorldDir.subVectors(_curWorldB, _curWorldA).normalize();
-    if (_curWorldDir.lengthSq() < 0.001) return;
-
-    const normTarget = targetWorldDir.clone().normalize();
-    _deltaWorldQ.setFromUnitVectors(_curWorldDir, normTarget);
-
-    bone.parent.getWorldQuaternion(_parentWorldQ);
-    bone.getWorldQuaternion(_boneRestWorldQ);
-
-    _desiredWorldQ.multiplyQuaternions(_deltaWorldQ, _boneRestWorldQ);
-    const localTargetQ = _parentWorldQ.clone().invert().multiply(_desiredWorldQ);
-    bone.quaternion.copy(actor.rest[boneKey]).slerp(localTargetQ, weight);
-    bone.updateWorldMatrix(true, true);
-  }
-
-  function applyActorPose(actor, opts) {
-    if (!actor || !actor.bones) return;
-    // Reset spine & head softly
-    if (actor.bones.spine && actor.rest.spine) {
-      actor.bones.spine.quaternion.copy(actor.rest.spine);
-      actor.bones.spine.rotateX((opts.breath || 0) * 0.015);
+  function crossFadeActor(actor, clipName, fadeSec, resetTime) {
+    if (!actor || !actor.actions || !actor.actions[clipName]) return;
+    const next = actor.actions[clipName];
+    if (actor.currentAction === next) {
+      if (resetTime) next.time = 0;
+      return;
     }
-    if (actor.bones.head && actor.rest.head) {
-      actor.bones.head.quaternion.copy(actor.rest.head);
-      actor.bones.head.rotateY(opts.headYaw || 0);
+    next.reset();
+    next.setEffectiveTimeScale(1.0);
+    next.setEffectiveWeight(1.0);
+    next.play();
+    if (actor.currentAction) {
+      actor.currentAction.crossFadeTo(next, fadeSec, false);
     }
-
-    // Both characters stand facing +X toward ATM
-    // Relaxed natural arms pointing downward beside hips with slight forward bend
-    const downL = new THREE.Vector3(0.06, -0.98, -0.18);
-    const downForeL = new THREE.Vector3(0.24, -0.95, -0.12);
-    const downR = new THREE.Vector3(0.06, -0.98, 0.18);
-    const downForeR = new THREE.Vector3(0.24, -0.95, 0.12);
-
-    // Reaching left arm forward/down to tap smartphone on ATM NFC shelf
-    const reachArmL = new THREE.Vector3(0.72, -0.66, -0.10);
-    const reachForeL = new THREE.Vector3(0.94, -0.28, 0.08);
-
-    // Gesturing right arm gently toward 3 floating spatial menu cards
-    const swingZ = opts.gSwing || 0;
-    const gestArmR = new THREE.Vector3(0.68, -0.52, 0.24 + swingZ * 0.18);
-    const gestForeR = new THREE.Vector3(0.86, 0.28, 0.08 + swingZ * 0.26);
-
-    const tL = new THREE.Vector3().lerpVectors(downL, reachArmL, opts.reach || 0);
-    const tFL = new THREE.Vector3().lerpVectors(downForeL, reachForeL, opts.reach || 0);
-    const tR = new THREE.Vector3().lerpVectors(downR, gestArmR, opts.gesture || 0);
-    const tFR = new THREE.Vector3().lerpVectors(downForeR, gestForeR, opts.gesture || 0);
-
-    aimLimbWorld(actor, "armL", "forearmL", tL, 1.0);
-    aimLimbWorld(actor, "forearmL", "handL", tFL, 1.0);
-    aimLimbWorld(actor, "armR", "forearmR", tR, 1.0);
-    aimLimbWorld(actor, "forearmR", "handR", tFR, 1.0);
+    actor.currentAction = next;
+    actor.currentName = clipName;
   }
 
   /* ----------------------------------------------------------------------
@@ -359,6 +322,7 @@ window.SonicZK = window.SonicZK || {};
       wrap.appendChild(layer);
     }
     overlayLayer = layer;
+    progressFill = document.getElementById("scene3d-progress-fill");
   }
 
   function setCallouts(defs) {
@@ -388,32 +352,50 @@ window.SonicZK = window.SonicZK || {};
   }
 
   function refreshStageCallouts() {
+    const up = anchors.userPos;
+    const bp = anchors.bystanderPos;
+    const ap = anchors.atmPos;
+    const nfc = anchors.nfcPadWorld;
+
     const defs = [
-      { pos: new THREE.Vector3(-1.82, 1.82, -0.58), title: "ORANG SEBELAH (1,0 m)", sub: "0 dB kebocoran audio", tone: "light" },
-      { pos: new THREE.Vector3(-0.88, 1.98, 0.0),   title: "BONE-CONDUCTION", sub: "Audio spasial privat", tone: "plum" }
+      { pos: new THREE.Vector3(bp[0] - 0.14, 1.84, bp[2]), title: "ORANG SEBELAH (1,0 m)", sub: "0 dB kebocoran audio", tone: "light" },
+      { pos: new THREE.Vector3(up[0] - 0.26, 1.54, up[2] + 0.18), title: "BONE-CONDUCTION", sub: "Audio spasial privat", tone: "plum" }
     ];
+
     if (stage === 1) {
-      defs.push({ pos: new THREE.Vector3(0.88, 2.08, 0.0), title: "ATM-SMD-04 · SCREEN A", sub: "Siap deteksi NFC", tone: "light" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.08, 2.16, ap[2]), title: "ATM-SMD-04 · SCREEN A", sub: "Siap deteksi NFC", tone: "light" });
     } else if (stage === 2) {
-      defs.push({ pos: new THREE.Vector3(0.88, 2.08, 0.0), title: "SCREEN B · PRIVACY", sub: "Layar publik gelap", tone: "dark" });
+      defs.push({ pos: new THREE.Vector3(nfc[0] + 0.06, 1.18, nfc[2]), title: "TAP NFC PAD", sub: "Layar ATM terkunci gelap", tone: "dark" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN B · PRIVACY", sub: "Input pindah ke perangkat", tone: "dark" });
     } else if (stage === 3) {
-      defs.push({ pos: new THREE.Vector3(0.05, 2.08, 0.0), title: "MENU SPASIAL 3 ARAH", sub: "Kiri / Tengah / Kanan", tone: "plum" });
-      defs.push({ pos: new THREE.Vector3(0.88, 2.08, 0.0), title: "SCREEN B · PRIVACY", sub: "Input di perangkat user", tone: "dark" });
+      defs.push({ pos: new THREE.Vector3(-0.22, 2.34, 0.0), title: "MENU SPASIAL 3 ARAH", sub: "Kiri / Tengah / Kanan", tone: "plum" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.22, 2.18, ap[2]), title: "SCREEN B · PRIVACY", sub: "Layar publik gelap", tone: "dark" });
     } else if (stage === 4) {
-      defs.push({ pos: new THREE.Vector3(0.15, 1.92, 0.0), title: "BUKTI zk-SNARK (192 B)", sub: "0 bit biometrik dikirim", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(-0.22, 2.34, 0.0), title: "PILIH NOMINAL PRIVAT", sub: "Double micro-pinch · Rp 500 rb", tone: "plum" });
+    } else if (stage === 5) {
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.18, 2.12, 0.0), title: "BUKTI zk-SNARK (192 B)", sub: "Sidik jari lokal · 0 bit dikirim", tone: "emerald" });
+    } else if (stage === 6) {
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN C · VERIFIED", sub: "Uang keluar di slot dispenser", tone: "emerald" });
     } else {
-      defs.push({ pos: new THREE.Vector3(0.88, 2.08, 0.0), title: "SCREEN C · VERIFIED", sub: "Uang keluar di slot", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.18, ap[2]), title: "0 dB BOCOR · SELESAI", sub: "Bystander tidak melihat PIN", tone: "emerald" });
     }
     setCallouts(defs);
   }
 
   function updateMenuCards() {
     if (!menuCards.length) return;
-    const defs = [
-      { dir: "left",   dirLabel: "KIRI · 100% L",   title: "Tarik Tunai", sub: "Getaran Kiri Dominan" },
-      { dir: "center", dirLabel: "TENGAH · 100% C", title: "Cek Saldo",   sub: "Audio Seimbang Privat" },
-      { dir: "right",  dirLabel: "KANAN · 100% R",  title: "Bayar / QR",  sub: "Getaran Kanan Dominan" }
-    ];
+    const isNominal = stage === 4;
+    const defs = isNominal
+      ? [
+          { dir: "left",   dirLabel: "KIRI · 100% L",   title: "Rp 100.000", sub: "Micro-pinch kiri" },
+          { dir: "center", dirLabel: "TENGAH · 100% C", title: "Rp 500.000", sub: "Konfirmasi utama" },
+          { dir: "right",  dirLabel: "KANAN · 100% R",  title: "Rp 1.000.000", sub: "Micro-pinch kanan" }
+        ]
+      : [
+          { dir: "left",   dirLabel: "KIRI · 100% L",   title: "Tarik Tunai", sub: "Getaran Kiri Dominan" },
+          { dir: "center", dirLabel: "TENGAH · 100% C", title: "Cek Saldo",   sub: "Audio Seimbang Privat" },
+          { dir: "right",  dirLabel: "KANAN · 100% R",  title: "Bayar / QR",  sub: "Getaran Kanan Dominan" }
+        ];
     menuCards.forEach(function (mesh, idx) {
       const d = defs[idx];
       const active = d.dir === activeDir;
@@ -424,8 +406,27 @@ window.SonicZK = window.SonicZK || {};
     });
   }
 
+  function syncStageVisuals() {
+    if (!assetsReady) return;
+    const clipName = USER_CLIP_NAMES[stage - 1] || USER_CLIP_NAMES[0];
+    crossFadeActor(userActor, clipName, 0.35, true);
+
+    const byClip = (stage === 3 || stage === 4 || stage === 5 || stage === 7)
+      ? "Bystander_Peek"
+      : "Bystander_Idle";
+    crossFadeActor(bystanderActor, byClip, 0.45, false);
+
+    if (stage === 4) {
+      activeDir = "center";
+    } else if (stage === 3) {
+      activeDir = "left";
+    }
+    updateMenuCards();
+    refreshStageCallouts();
+  }
+
   /* ----------------------------------------------------------------------
-     Load Real Local Rigged Characters & Blender Industrial Props
+     Load Tripo GLBs, Precision Props & scene-anchors.json
      ---------------------------------------------------------------------- */
   function loadAllAssets() {
     const loader = new GLTFLoader();
@@ -437,127 +438,126 @@ window.SonicZK = window.SonicZK || {};
       });
     };
 
+    const loadAnchors = fetch("assets/models/scene-anchors.json")
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .catch(function () { return null; });
+
     Promise.all([
+      loadAnchors,
       loadOne("assets/models/user-human.glb"),
       loadOne("assets/models/bystander-human.glb"),
       loadOne("assets/models/atm-kiosk.glb"),
       loadOne("assets/models/smart-glasses.glb"),
       loadOne("assets/models/smartphone.glb")
     ]).then(function (results) {
-      const userGltf = results[0];
-      const bystanderGltf = results[1];
-      const atmGltf = results[2];
-      const glassesGltf = results[3];
-      const phoneGltf = results[4];
+      if (results[0]) anchors = Object.assign(anchors, results[0]);
+      const userGltf = results[1];
+      const bystanderGltf = results[2];
+      const atmGltf = results[3];
+      const glassesGltf = results[4];
+      const phoneGltf = results[5];
 
-      // Auto-Rig Pro Blender front is -Y -> glTF +Z -> rotate +PI/2 around Y to face +X (toward ATM)
-      userActor = normalizeCharacter(userGltf.scene, 1.72, new THREE.Vector3(-0.88, 0, 0), Math.PI * 0.5);
-      bystanderActor = normalizeCharacter(bystanderGltf.scene, 1.62, new THREE.Vector3(-1.82, 0, -0.58), Math.PI * 0.42);
+      userActor = setupActor(userGltf, anchors.userPos, anchors.userRotY || 0);
+      bystanderActor = setupActor(bystanderGltf, anchors.bystanderPos, anchors.bystanderRotY || -0.3);
 
-      // Attach Blender Bone-Conduction Smart Glasses to Sensei's head bone (scaled to real meters)
-      if (userActor.bones.head) {
-        const glasses = glassesGltf.scene;
-        const inv = 1.0 / (userActor.scale || 1);
-        glasses.scale.setScalar(inv * 1.12);
-        glasses.position.set(0, 0.095 * inv, 0.045 * inv);
-        glasses.traverse(function (o) {
-          if (o.isMesh && o.name.includes("Lens_")) {
-            o.material = new THREE.MeshPhysicalMaterial({
-              color: 0x242830, roughness: 0.08, metalness: 0.1,
-              transparent: true, opacity: 0.42
-            });
-          }
-        });
-        userActor.bones.head.add(glasses);
+      // Attach precision Bone-Conduction Smart Glasses (updated cleanly every frame from Head bone world transform)
+      glassesObj = glassesGltf.scene;
+      glassesObj.scale.setScalar(1.06);
+      glassesObj.traverse(function (o) {
+        if (o.isMesh && o.name.includes("Lens_")) {
+          o.material = new THREE.MeshPhysicalMaterial({
+            color: 0x20242C, roughness: 0.08, metalness: 0.1,
+            transparent: true, opacity: 0.42
+          });
+        }
+      });
+      scene.add(glassesObj);
 
-        const coneGeo = new THREE.ConeGeometry(0.24, 0.72, 28, 1, true);
-        coneGeo.translate(0, -0.36, 0);
-        coneGeo.rotateX(-Math.PI * 0.42);
-        fovCone = new THREE.Mesh(
-          coneGeo,
-          new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.055, side: THREE.DoubleSide, depthWrite: false })
-        );
-        fovCone.scale.setScalar(inv);
-        fovCone.position.set(0.055 * inv, 0.10 * inv, 0.09 * inv);
-        userActor.bones.head.add(fovCone);
-      }
-
-      // Attach Blender Smartphone to Sensei's left hand bone (scaled to real meters)
-      if (userActor.bones.handL) {
-        const phone = phoneGltf.scene;
-        const inv = 1.0 / (userActor.scale || 1);
-        phone.scale.setScalar(inv * 1.12);
-        phone.position.set(0.04 * inv, 0.02 * inv, 0.03 * inv);
-        phone.rotation.set(Math.PI * 0.45, 0, Math.PI * 0.1);
-        phone.traverse(function (o) {
-          if (o.isMesh) {
-            o.castShadow = true;
-            if (o.name === "Phone_Screen") {
-              phoneScreenMesh = o;
-              o.material = new THREE.MeshStandardMaterial({ map: phoneTextures.light, roughness: 0.12 });
-            }
-          }
-        });
-        userActor.bones.handL.add(phone);
-      }
-
-      // Smooth tapered White Cane (complementary primary mobility aid)
-      const caneGroup = new THREE.Group();
-      const caneShaft = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.008, 0.009, 1.02, 16),
-        new THREE.MeshStandardMaterial({ color: 0xF7F3EE, roughness: 0.3 })
+      // Subtle Edge-AI micro-camera FOV cone attached to glasses frame (points forward toward hand)
+      const coneGeo = new THREE.ConeGeometry(0.20, 0.56, 28, 1, true);
+      coneGeo.translate(0, -0.28, 0);
+      coneGeo.rotateX(-Math.PI * 0.48);
+      fovCone = new THREE.Mesh(
+        coneGeo,
+        new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.065, side: THREE.DoubleSide, depthWrite: false })
       );
-      caneShaft.castShadow = true;
-      caneGroup.add(caneShaft);
-      const caneTip = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.009, 0.011, 0.18, 16),
-        new THREE.MeshStandardMaterial({ color: 0xA83E2B, roughness: 0.35 })
-      );
-      caneTip.position.y = -0.58;
-      caneGroup.add(caneTip);
-      caneGroup.position.set(-0.74, 0.65, 0.26);
-      caneGroup.rotation.set(0.10, 0, -0.16);
-      scene.add(caneGroup);
+      fovCone.position.set(0.055, 0.005, 0.085);
+      glassesObj.add(fovCone);
 
-      // ATM-SMD-04 Kiosk (Blender beveled industrial design)
+      // Attach Companion Smartphone (updated every frame from LeftHand world position)
+      phoneObj = phoneGltf.scene;
+      phoneObj.scale.setScalar(1.02);
+      phoneObj.traverse(function (o) {
+        if (o.isMesh) {
+          o.castShadow = true;
+          if (o.name === "Phone_Screen") {
+            phoneScreenMesh = o;
+            o.material = new THREE.MeshStandardMaterial({ map: phoneTextures.light, roughness: 0.12 });
+          }
+        }
+      });
+      scene.add(phoneObj);
+
+      // ATM-SMD-04 Kiosk (Tripo realistic brushed-silver + plinth + crisp ATM_Screen plane)
       atmGroup = atmGltf.scene;
-      atmGroup.position.set(0.88, 0, 0);
-      atmGroup.rotation.y = -Math.PI * 0.5;
+      atmGroup.position.set(anchors.atmPos[0], anchors.atmPos[1], anchors.atmPos[2]);
+      atmGroup.rotation.y = anchors.atmRotY !== undefined ? anchors.atmRotY : Math.PI;
       atmGroup.traverse(function (o) {
         if (o.isMesh) {
           o.castShadow = true;
           o.receiveShadow = true;
           if (o.name === "ATM_Screen") {
             atmScreenMesh = o;
-            o.material = new THREE.MeshStandardMaterial({ map: atmTextures.A, roughness: 0.14, metalness: 0.05 });
+            o.material = new THREE.MeshStandardMaterial({
+              map: atmTextures.A,
+              roughness: 0.16,
+              metalness: 0.04,
+              side: THREE.DoubleSide
+            });
           }
         }
       });
       scene.add(atmGroup);
 
-      // Asymmetric bone-conduction acoustic wave rings around Sensei's temples
+      // Complementary White Cane resting neatly beside user's left foot
+      const caneGroup = new THREE.Group();
+      const caneShaft = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.007, 0.008, 1.00, 14),
+        new THREE.MeshStandardMaterial({ color: 0xF7F3EE, roughness: 0.3 })
+      );
+      caneShaft.castShadow = true;
+      caneGroup.add(caneShaft);
+      const caneTip = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.008, 0.010, 0.16, 14),
+        new THREE.MeshStandardMaterial({ color: 0xA83E2B, roughness: 0.35 })
+      );
+      caneTip.position.y = -0.56;
+      caneGroup.add(caneTip);
+      caneGroup.position.set(anchors.userPos[0] + 0.04, 0.64, 0.30);
+      caneGroup.rotation.set(0.08, 0, -0.14);
+      scene.add(caneGroup);
+
+      // Asymmetric bone-conduction acoustic wave rings (follow Head bone temples!)
       for (let i = 0; i < 2; i++) {
-        const torusGeo = new THREE.TorusGeometry(0.085 + i * 0.065, 0.0045, 12, 32);
+        const torusGeo = new THREE.TorusGeometry(0.082 + i * 0.055, 0.0042, 10, 32);
         const wl = new THREE.Mesh(torusGeo, new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.65 }));
         const wr = new THREE.Mesh(torusGeo, new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.65 }));
-        wl.position.set(-0.88, 1.54, -0.17);
-        wr.position.set(-0.88, 1.54, 0.17);
         scene.add(wl, wr);
         earWavesLeft.push(wl);
         earWavesRight.push(wr);
       }
 
-      // Floating 3-Way Spatial Menu Cards (raised & spaced cleanly above cone)
+      // Floating 3-Way Spatial Menu Cards (raised cleanly above head & ATM cabinet)
       menuCardGroup = new THREE.Group();
-      menuCardGroup.position.set(0.05, 1.72, 0.0);
+      menuCardGroup.position.set(-0.22, 1.98, 0.0);
       const offsets = [
-        new THREE.Vector3(-0.44, -0.02, 0.04),
+        new THREE.Vector3(-0.42, -0.02, 0.04),
         new THREE.Vector3( 0.00,  0.14, 0.00),
-        new THREE.Vector3( 0.44, -0.02, 0.04)
+        new THREE.Vector3( 0.42, -0.02, 0.04)
       ];
       offsets.forEach(function (pos) {
         const mat = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.98, side: THREE.DoubleSide });
-        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.38, 0.20), mat);
+        const mesh = new THREE.Mesh(new THREE.PlaneGeometry(0.36, 0.19), mat);
         mesh.position.copy(pos);
         menuCardGroup.add(mesh);
         menuCards.push(mesh);
@@ -565,49 +565,49 @@ window.SonicZK = window.SonicZK || {};
       updateMenuCards();
       scene.add(menuCardGroup);
 
-      // Glowing NFC Pulse Ring on ATM Shelf
+      // Glowing NFC Pulse Ring right on the measured ATM NFC pad
       nfcPulseRing = new THREE.Mesh(
-        new THREE.RingGeometry(0.075, 0.095, 36),
-        new THREE.MeshBasicMaterial({ color: 0x1F6E53, side: THREE.DoubleSide, transparent: true, opacity: 0.7 })
+        new THREE.RingGeometry(0.068, 0.088, 36),
+        new THREE.MeshBasicMaterial({ color: 0x1F6E53, side: THREE.DoubleSide, transparent: true, opacity: 0.75 })
       );
       nfcPulseRing.rotation.x = -Math.PI * 0.5;
-      nfcPulseRing.position.set(0.51, 0.965, 0.08);
+      nfcPulseRing.position.set(anchors.nfcPadWorld[0], anchors.nfcPadWorld[1] + 0.012, anchors.nfcPadWorld[2]);
       scene.add(nfcPulseRing);
 
-      // Zero-Knowledge 192 B Proof Packet Arc (Stage 4)
+      // Zero-Knowledge 192 B Proof Packet Arc (Stage 5)
       zkCurve = new THREE.QuadraticBezierCurve3(
-        new THREE.Vector3(0.42, 1.04, 0.05),
-        new THREE.Vector3(0.28, 1.78, 0.0),
-        new THREE.Vector3(0.70, 1.46, 0.0)
+        new THREE.Vector3(anchors.userPos[0] + 0.28, 1.18, 0.06),
+        new THREE.Vector3(0.10, 1.82, 0.0),
+        new THREE.Vector3(anchors.atmScreenCenterWorld[0] - 0.04, anchors.atmScreenCenterWorld[1], 0.0)
       );
       zkArcLine = new THREE.Line(
-        new THREE.BufferGeometry().setFromPoints(zkCurve.getPoints(32)),
-        new THREE.LineDashedMaterial({ color: 0x1F6E53, dashSize: 0.05, gapSize: 0.04, transparent: true, opacity: 0.75 })
+        new THREE.BufferGeometry().setFromPoints(zkCurve.getPoints(36)),
+        new THREE.LineDashedMaterial({ color: 0x1F6E53, dashSize: 0.05, gapSize: 0.04, transparent: true, opacity: 0.78 })
       );
       zkArcLine.computeLineDistances();
       scene.add(zkArcLine);
 
       zkOrb = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.052, 2),
+        new THREE.IcosahedronGeometry(0.046, 2),
         new THREE.MeshPhysicalMaterial({ color: 0x1F6E53, emissive: 0x1F6E53, emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.1 })
       );
       scene.add(zkOrb);
 
-      // Smooth banknotes sliding out of ATM slot (Stage 5)
+      // Banknotes sliding from measured ATM cash slot -> grasped by user right hand!
       banknoteGroup = new THREE.Group();
-      const billGeo = new THREE.BoxGeometry(0.16, 0.004, 0.08);
+      const billGeo = new THREE.BoxGeometry(0.145, 0.004, 0.072);
       for (let b = 0; b < 3; b++) {
-        const bill = new THREE.Mesh(billGeo, new THREE.MeshStandardMaterial({ color: b % 2 === 0 ? 0x1F6E53 : 0x2F8B6A, roughness: 0.55 }));
-        bill.position.set(-b * 0.014, b * 0.006, 0);
+        const bill = new THREE.Mesh(billGeo, new THREE.MeshStandardMaterial({ color: b % 2 === 0 ? 0x1F6E53 : 0x2E8A68, roughness: 0.52 }));
+        bill.position.set(-b * 0.012, b * 0.005, 0);
         bill.rotation.z = b * 0.04;
         banknoteGroup.add(bill);
       }
-      banknoteGroup.position.set(0.60, 0.715, 0);
+      banknoteGroup.position.set(anchors.cashSlotWorld[0], anchors.cashSlotWorld[1], anchors.cashSlotWorld[2]);
       scene.add(banknoteGroup);
 
       assetsReady = true;
       if (loadingEl) loadingEl.style.display = "none";
-      refreshStageCallouts();
+      syncStageVisuals();
     }).catch(function (err) {
       if (loadingEl) {
         loadingEl.textContent = "Gagal memuat model 3D (" + (err && err.message ? err.message : "unknown") + "). Buka lewat http://localhost.";
@@ -616,27 +616,162 @@ window.SonicZK = window.SonicZK || {};
   }
 
   /* ----------------------------------------------------------------------
-     Render Loop
+     Render Loop (AnimationMixer + Synchronized Props & Wave Rings)
      ---------------------------------------------------------------------- */
-  const stateAnim = { reach: 0, gesture: 0, cash: 0 };
-
   function animate() {
     rafId = window.requestAnimationFrame(animate);
     const dt = Math.min(0.05, clock.getDelta());
     const t = clock.elapsedTime;
 
-    if (isPlaying) {
-      stageElapsed += dt;
-      if (stageElapsed >= 3.8) {
-        stageElapsed = 0;
-        stage = stage >= 5 ? 1 : stage + 1;
-        if (stage === 3) {
-          const cycle = ["left", "center", "right"];
-          activeDir = cycle[(cycle.indexOf(activeDir) + 1) % 3];
+    if (assetsReady) {
+      const scaledDt = isPlaying ? dt * playbackSpeed : 0.0;
+      userActor.mixer.update(scaledDt);
+      bystanderActor.mixer.update(scaledDt);
+
+      // Current active clip normalized progress (0..1)
+      const curAct = userActor.currentAction;
+      const dur = (curAct && curAct.getClip()) ? Math.max(0.1, curAct.getClip().duration) : 3.5;
+      if (isPlaying) {
+        stageElapsed += scaledDt;
+        if (stageElapsed >= dur) {
+          stageElapsed = 0;
+          stage = stage >= TOTAL_STAGES ? 1 : stage + 1;
+          syncStageVisuals();
+          if (onStageChangeCb) onStageChangeCb(stage);
+        }
+      }
+      const tNorm = Math.max(0, Math.min(1, curAct ? (curAct.time % dur) / dur : stageElapsed / dur));
+      if (progressFill) progressFill.style.width = (tNorm * 100).toFixed(1) + "%";
+
+      // Synchronize floating card selection & ear wave direction inside Stage 03 clip!
+      if (stage === 3) {
+        const wantDir = tNorm < 0.25 ? "left" : (tNorm < 0.50 ? "center" : (tNorm < 0.75 ? "right" : "left"));
+        if (wantDir !== activeDir) {
+          activeDir = wantDir;
           updateMenuCards();
         }
-        refreshStageCallouts();
-        if (onStageChangeCb) onStageChangeCb(stage);
+      }
+
+      // Attach smart glasses dynamically to Head bone using delta rotation from rest pose
+      if (glassesObj && userActor.bones.head) {
+        userActor.bones.head.getWorldPosition(_tmpV1);
+        userActor.bones.head.getWorldQuaternion(_tmpQ1);
+        const deltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.headRestWorldQInv);
+        _tmpV2.set(0.054, 0.068, 0.0).applyQuaternion(deltaQ);
+        glassesObj.position.copy(_tmpV1).add(_tmpV2);
+        glassesObj.quaternion.copy(deltaQ).multiply(GLASSES_BASE_Q);
+
+        // Keep acoustic waves locked directly to user's temples!
+        earWavesLeft.forEach(function (m, i) {
+          _tmpV2.set(-0.01, 0.064, -0.13).applyQuaternion(deltaQ);
+          m.position.copy(_tmpV1).add(_tmpV2);
+          const showW = stage >= 2;
+          m.visible = showW;
+          if (!showW) return;
+          const lScale = activeDir === "left" ? 1.0 : (activeDir === "center" ? 0.72 : 0.25);
+          const p = (t * 0.95 + i * 0.5) % 1;
+          m.scale.setScalar((0.7 + p * 0.85) * (0.7 + lScale * 0.5));
+          m.material.opacity = (1 - p) * 0.78 * lScale;
+        });
+        earWavesRight.forEach(function (m, i) {
+          _tmpV2.set(-0.01, 0.064, 0.13).applyQuaternion(deltaQ);
+          m.position.copy(_tmpV1).add(_tmpV2);
+          const showW = stage >= 2;
+          m.visible = showW;
+          if (!showW) return;
+          const rScale = activeDir === "right" ? 1.0 : (activeDir === "center" ? 0.72 : 0.25);
+          const p = (t * 0.95 + i * 0.5) % 1;
+          m.scale.setScalar((0.7 + p * 0.85) * (0.7 + rScale * 0.5));
+          m.material.opacity = (1 - p) * 0.78 * rScale;
+        });
+      }
+
+      // Attach companion smartphone dynamically to LeftHand bone (seated inside palm)
+      if (phoneObj && userActor.bones.leftHand) {
+        userActor.bones.leftHand.getWorldPosition(_tmpV1);
+        userActor.bones.leftHand.getWorldQuaternion(_tmpQ1);
+        phoneObj.position.set(_tmpV1.x + 0.048, _tmpV1.y - 0.022, _tmpV1.z + 0.006);
+        if (stage === 2) {
+          phoneObj.rotation.set(Math.PI * 0.5, 0.04, Math.PI * 0.5);
+        } else if (stage === 5) {
+          phoneObj.rotation.set(Math.PI * 0.36, -0.1, Math.PI * 0.5);
+        } else {
+          phoneObj.rotation.set(Math.PI * 0.44, 0.08, Math.PI * 0.5);
+        }
+      }
+
+      // Dynamic ATM Screen A/B/C & Phone Screen
+      if (atmScreenMesh) {
+        const want = stage === 1 ? atmTextures.A : (stage >= 6 ? atmTextures.C : atmTextures.B);
+        if (atmScreenMesh.material.map !== want) {
+          atmScreenMesh.material.map = want;
+          atmScreenMesh.material.needsUpdate = true;
+        }
+      }
+      if (phoneScreenMesh) {
+        const wantP = (stage === 3 || stage === 4) ? phoneTextures.dark : (stage === 5 ? phoneTextures.auth : phoneTextures.light);
+        if (phoneScreenMesh.material.map !== wantP) {
+          phoneScreenMesh.material.map = wantP;
+          phoneScreenMesh.material.needsUpdate = true;
+        }
+      }
+
+      // Floating 3-way spatial menu cards & Edge-AI camera cone
+      if (menuCardGroup) {
+        const showMenu = (stage === 3 || stage === 4);
+        menuCardGroup.visible = showMenu;
+        if (showMenu) {
+          menuCardGroup.lookAt(camera.position.x, menuCardGroup.position.y, camera.position.z);
+        }
+      }
+      if (fovCone) fovCone.visible = (stage === 3 || stage === 4);
+
+      // NFC Pulse Ring
+      if (nfcPulseRing) {
+        const p = (t * 0.95) % 1;
+        nfcPulseRing.scale.setScalar(0.85 + p * 1.45);
+        nfcPulseRing.material.opacity = (1 - p) * (stage === 2 ? 0.95 : 0.4);
+        nfcPulseRing.material.color.setHex(stage >= 2 ? 0x1F6E53 : 0x4E3342);
+      }
+
+      // Zero-Knowledge Proof 192 B Packet Arc (Stage 5)
+      if (zkOrb && zkArcLine) {
+        const showZk = stage === 5;
+        zkOrb.visible = showZk;
+        zkArcLine.visible = showZk;
+        if (showZk) {
+          zkOrb.position.copy(zkCurve.getPoint((t * 0.65) % 1));
+          zkOrb.rotation.y += dt * 3;
+        }
+      }
+
+      // Banknotes synchronized with Stage 6 clip & held in Stage 7!
+      if (banknoteGroup) {
+        if (stage === 6) {
+          banknoteGroup.visible = true;
+          const grabT = anchors.cashGrabNormTime || 0.52;
+          const slideT = anchors.cashSlideEndNormTime || 0.42;
+          if (tNorm < grabT) {
+            const p = Math.min(1, tNorm / slideT);
+            banknoteGroup.position.set(
+              anchors.cashSlotWorld[0] + (anchors.cashOutWorld[0] - anchors.cashSlotWorld[0]) * p,
+              anchors.cashSlotWorld[1] + (anchors.cashOutWorld[1] - anchors.cashSlotWorld[1]) * p,
+              anchors.cashSlotWorld[2]
+            );
+            banknoteGroup.rotation.set(0, 0, 0);
+          } else if (userActor.bones.rightHand) {
+            userActor.bones.rightHand.getWorldPosition(_tmpV1);
+            banknoteGroup.position.set(_tmpV1.x + 0.035, _tmpV1.y - 0.012, _tmpV1.z + 0.015);
+            banknoteGroup.rotation.set(0.25, 0.2, 0.45);
+          }
+        } else if (stage === 7 && userActor.bones.rightHand) {
+          banknoteGroup.visible = true;
+          userActor.bones.rightHand.getWorldPosition(_tmpV1);
+          banknoteGroup.position.set(_tmpV1.x + 0.035, _tmpV1.y - 0.012, _tmpV1.z + 0.015);
+          banknoteGroup.rotation.set(0.25, 0.2, 0.45);
+        } else {
+          banknoteGroup.visible = false;
+        }
       }
     }
 
@@ -646,92 +781,6 @@ window.SonicZK = window.SonicZK || {};
       if (camera.position.distanceTo(camLerpTarget.pos) < 0.03) camLerpTarget = null;
     }
     controls.update();
-
-    if (assetsReady) {
-      const targetReach = (stage === 2 || stage === 3 || stage === 4) ? 1.0 : 0.0;
-      const targetGesture = stage === 3 ? 1.0 : (stage === 4 ? 0.35 : 0.0);
-      const targetCash = stage === 5 ? 1.0 : 0.0;
-      stateAnim.reach = lerp(stateAnim.reach, targetReach, 0.07);
-      stateAnim.gesture = lerp(stateAnim.gesture, targetGesture, 0.08);
-      stateAnim.cash = lerp(stateAnim.cash, targetCash, 0.06);
-
-      const gSwing = stage === 3 ? (activeDir === "left" ? -0.8 : (activeDir === "right" ? 0.8 : 0)) : 0;
-      applyActorPose(userActor, {
-        breath: Math.sin(t * 2.1),
-        reach: stateAnim.reach,
-        gesture: stateAnim.gesture,
-        gSwing: gSwing,
-        headYaw: gSwing * 0.14
-      });
-      applyActorPose(bystanderActor, {
-        breath: Math.sin(t * 1.8 + 1.2),
-        reach: 0,
-        gesture: 0,
-        headYaw: 0.16
-      });
-
-      if (atmScreenMesh) {
-        const want = stage === 1 ? atmTextures.A : (stage === 5 ? atmTextures.C : atmTextures.B);
-        if (atmScreenMesh.material.map !== want) {
-          atmScreenMesh.material.map = want;
-          atmScreenMesh.material.needsUpdate = true;
-        }
-      }
-      if (phoneScreenMesh) {
-        const wantP = stage === 3 ? phoneTextures.dark : phoneTextures.light;
-        if (phoneScreenMesh.material.map !== wantP) {
-          phoneScreenMesh.material.map = wantP;
-          phoneScreenMesh.material.needsUpdate = true;
-        }
-      }
-
-      const activeAudio = stage >= 2;
-      const lScale = activeDir === "left" ? 1.0 : (activeDir === "center" ? 0.72 : 0.25);
-      const rScale = activeDir === "right" ? 1.0 : (activeDir === "center" ? 0.72 : 0.25);
-      earWavesLeft.forEach(function (m, i) {
-        m.visible = activeAudio;
-        if (!activeAudio) return;
-        const p = (t * 0.9 + i * 0.5) % 1;
-        m.scale.setScalar((0.75 + p * 0.85) * (0.7 + lScale * 0.5));
-        m.material.opacity = (1 - p) * 0.78 * lScale;
-      });
-      earWavesRight.forEach(function (m, i) {
-        m.visible = activeAudio;
-        if (!activeAudio) return;
-        const p = (t * 0.9 + i * 0.5) % 1;
-        m.scale.setScalar((0.75 + p * 0.85) * (0.7 + rScale * 0.5));
-        m.material.opacity = (1 - p) * 0.78 * rScale;
-      });
-
-      if (menuCardGroup) {
-        menuCardGroup.visible = stage === 3;
-        if (stage === 3) {
-          menuCardGroup.lookAt(camera.position.x, menuCardGroup.position.y, camera.position.z);
-        }
-      }
-      if (fovCone) fovCone.visible = stage === 3;
-
-      if (nfcPulseRing) {
-        const p = (t * 0.9) % 1;
-        nfcPulseRing.scale.setScalar(0.9 + p * 1.45);
-        nfcPulseRing.material.opacity = (1 - p) * (stage === 2 ? 0.9 : 0.45);
-        nfcPulseRing.material.color.setHex(stage >= 2 ? 0x1F6E53 : 0x4E3342);
-      }
-
-      if (zkOrb && zkArcLine) {
-        const showZk = stage === 4;
-        zkOrb.visible = showZk; zkArcLine.visible = showZk;
-        if (showZk) {
-          zkOrb.position.copy(zkCurve.getPoint((t * 0.55) % 1));
-          zkOrb.rotation.y += dt * 3;
-        }
-      }
-
-      if (banknoteGroup) {
-        banknoteGroup.visible = stateAnim.cash > 0.05;
-        banknoteGroup.position.x = 0.62 - stateAnim.cash * 0.24;
-      }
-    }
 
     renderer.render(scene, camera);
     updateCalloutPositions();
@@ -756,7 +805,7 @@ window.SonicZK = window.SonicZK || {};
       renderer = new THREE.WebGLRenderer({ canvas: canvas, antialias: true, preserveDrawingBuffer: true });
       renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
       renderer.toneMapping = THREE.ACESFilmicToneMapping;
-      renderer.toneMappingExposure = 1.04;
+      renderer.toneMappingExposure = 1.06;
       renderer.outputColorSpace = THREE.SRGBColorSpace;
       renderer.shadowMap.enabled = true;
       renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -776,28 +825,28 @@ window.SonicZK = window.SonicZK || {};
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
       controls.maxPolarAngle = Math.PI * 0.49;
-      controls.minDistance = 2.0;
+      controls.minDistance = 1.6;
       controls.maxDistance = 8.5;
       controls.addEventListener("start", function () { camLerpTarget = null; });
 
-      scene.add(new THREE.HemisphereLight(0xFFFDFB, 0xD2C7BC, 0.92));
+      scene.add(new THREE.HemisphereLight(0xFFFDFB, 0xD2C7BC, 0.95));
 
       const key = new THREE.DirectionalLight(0xFFF8F0, 1.85);
-      key.position.set(2.8, 4.8, 3.2);
+      key.position.set(2.4, 4.6, 3.2);
       key.castShadow = true;
       key.shadow.mapSize.set(2048, 2048);
-      const s = 3.6;
+      const s = 3.2;
       key.shadow.camera.left = -s; key.shadow.camera.right = s;
       key.shadow.camera.top = s; key.shadow.camera.bottom = -s;
       key.shadow.bias = -0.0005;
       scene.add(key);
 
-      const rim = new THREE.DirectionalLight(0xC9A8BA, 0.65);
-      rim.position.set(-3.2, 2.8, -2.5);
+      const rim = new THREE.DirectionalLight(0xC9A8BA, 0.68);
+      rim.position.set(-3.0, 2.8, -2.5);
       scene.add(rim);
 
       const plinth = new THREE.Mesh(
-        new THREE.CylinderGeometry(3.4, 3.5, 0.06, 64),
+        new THREE.CylinderGeometry(3.2, 3.3, 0.06, 64),
         new THREE.MeshStandardMaterial({ color: 0xF7F3EE, roughness: 0.78, metalness: 0.02 })
       );
       plinth.position.y = -0.03;
@@ -806,8 +855,8 @@ window.SonicZK = window.SonicZK || {};
 
       const distLine = new THREE.Line(
         new THREE.BufferGeometry().setFromPoints([
-          new THREE.Vector3(-0.88, 0.008, 0),
-          new THREE.Vector3(-1.82, 0.008, -0.58)
+          new THREE.Vector3(-0.24, 0.008, 0),
+          new THREE.Vector3(-1.12, 0.008, -0.62)
         ]),
         new THREE.LineDashedMaterial({ color: 0xA83E2B, dashSize: 0.08, gapSize: 0.06 })
       );
@@ -815,7 +864,7 @@ window.SonicZK = window.SonicZK || {};
       scene.add(distLine);
 
       atmTextures = { A: makeAtmTexture("A"), B: makeAtmTexture("B"), C: makeAtmTexture("C") };
-      phoneTextures = { light: makePhoneTexture(false), dark: makePhoneTexture(true) };
+      phoneTextures = { light: makePhoneTexture("light"), dark: makePhoneTexture("dark"), auth: makePhoneTexture("auth") };
 
       createCalloutLayer();
       resize();
@@ -829,9 +878,9 @@ window.SonicZK = window.SonicZK || {};
     resize: resize,
 
     setStage: function (n) {
-      stage = Math.max(1, Math.min(5, Number(n) || 1));
+      stage = Math.max(1, Math.min(TOTAL_STAGES, Number(n) || 1));
       stageElapsed = 0;
-      refreshStageCallouts();
+      syncStageVisuals();
       if (onStageChangeCb) onStageChangeCb(stage);
     },
 
@@ -851,12 +900,16 @@ window.SonicZK = window.SonicZK || {};
 
     zoomBy: function (delta) {
       const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
-      const nextDist = Math.max(2.0, Math.min(8.5, camera.position.distanceTo(controls.target) + delta));
+      const nextDist = Math.max(1.6, Math.min(8.5, camera.position.distanceTo(controls.target) + delta));
       camLerpTarget = { pos: controls.target.clone().addScaledVector(dir, nextDist), target: controls.target.clone() };
     },
 
     setPlaying: function (val) { isPlaying = Boolean(val); },
     isPlaying: function () { return isPlaying; },
+
+    setSpeed: function (rate) {
+      playbackSpeed = Math.max(0.25, Math.min(2.0, Number(rate) || 1.0));
+    },
 
     setShowLabels: function (val) {
       showLabels = Boolean(val);
@@ -875,7 +928,7 @@ window.SonicZK = window.SonicZK || {};
       g.fillRect(0, out.height - barH, out.width, barH);
       g.fillStyle = "#F7F3EE";
       g.font = "700 " + Math.round(barH * 0.38) + "px ui-monospace, Consolas, monospace";
-      g.fillText("SONIC-ZK (EARLY CONCEPT) · TAHAP 0" + stage + " / 05 · WEBGL 3D ASSET DEMO", 22, out.height - barH * 0.36);
+      g.fillText("SONIC-ZK (EARLY CONCEPT) · TAHAP 0" + stage + " / 0" + TOTAL_STAGES + " · TRIPO 3D PRACTICE DEMO", 22, out.height - barH * 0.36);
 
       const link = document.createElement("a");
       link.download = "sonic-zk-demo-3d-tahap-0" + stage + ".png";

@@ -765,9 +765,9 @@ window.SonicZK = window.SonicZK || {};
         ensureScene3D();
         const s = Number(btn.getAttribute("data-3d-stage"));
         window.SonicZK.Scene3D.setStage(s);
-        window.SonicZK.Scene3D.setPlaying(false);
+        window.SonicZK.Scene3D.setPlaying(true);
         const playBtn = document.getElementById("btn-3d-play");
-        if (playBtn) { playBtn.setAttribute("aria-pressed", "false"); playBtn.textContent = "Putar Animasi"; }
+        if (playBtn) { playBtn.setAttribute("aria-pressed", "true"); playBtn.textContent = "Jeda Animasi"; }
       });
     });
   }
@@ -1169,6 +1169,16 @@ window.SonicZK = window.SonicZK || {};
         window.SonicZK.Scene3D.setPlaying(next);
         btn3dPlay.setAttribute("aria-pressed", String(next));
         btn3dPlay.textContent = next ? "Jeda Animasi" : "Putar Animasi";
+      });
+    }
+    const btn3dSpeed = document.getElementById("btn-3d-speed");
+    if (btn3dSpeed) {
+      btn3dSpeed.addEventListener("click", function () {
+        ensureScene3D();
+        const slow = btn3dSpeed.getAttribute("aria-pressed") !== "true";
+        btn3dSpeed.setAttribute("aria-pressed", String(slow));
+        btn3dSpeed.textContent = slow ? "Kecepatan: 0.5×" : "Kecepatan: 1×";
+        if (window.SonicZK.Scene3D.setSpeed) window.SonicZK.Scene3D.setSpeed(slow ? 0.5 : 1.0);
       });
     }
     const btn3dLabels = document.getElementById("btn-3d-labels");

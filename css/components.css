@@ -1986,9 +1986,23 @@
   cursor: grabbing;
 }
 
+.scene3d-progress {
+  width: 100%;
+  height: 4px;
+  background: var(--border-subtle);
+  overflow: hidden;
+}
+
+.scene3d-progress-fill {
+  width: 0%;
+  height: 100%;
+  background: var(--accent-plum);
+  transition: width 80ms linear;
+}
+
 .scene3d-stage-bar {
   display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-surface-sand);
 }
@@ -2055,6 +2069,12 @@
   font-size: var(--fs-sm);
   color: var(--text-secondary);
   max-width: 82ch;
+}
+
+@media (max-width: 1120px) {
+  .scene3d-stage-bar {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
 }
 
 @media (max-width: 900px) {

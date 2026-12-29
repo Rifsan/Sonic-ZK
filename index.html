@@ -528,7 +528,7 @@
             <div class="view-eyebrow"><span class="status-dot"></span> Early Concept · WebGL 3D Asset Demo</div>
             <h1 class="view-title">Peraga 3D Penggunaan SONIC-ZK</h1>
             <p class="view-lead">
-              Dirender dengan <strong>Three.js PBR</strong> memakai karakter 3D asli Anda (<code>user-human.glb</code> &amp; <code>bystander-human.glb</code> yang sudah ter-rig) serta aset industri hasil Blender 5.1 (<code>atm-kiosk.glb</code>, <code>smart-glasses.glb</code>, <code>smartphone.glb</code>).
+              Dirender dengan <strong>Three.js PBR</strong> memakai karakter realistis &amp; kios ATM flat-glass hasil <strong>Tripo 3D</strong> (rig Mixamo 65 tulang dengan 7 klip animasi praktik skeletal ter-bake di Blender 5.1) plus properti presisi <code>smart-glasses.glb</code> &amp; <code>smartphone.glb</code>.
             </p>
           </div>
           <button type="button" class="btn btn-sm btn-plum" id="btn-3d-export">Unduh Bukti PNG</button>
@@ -546,14 +546,16 @@
               <button type="button" class="btn btn-sm" id="btn-3d-zoom-in" aria-label="Perbesar">+</button>
               <button type="button" class="btn btn-sm" id="btn-3d-zoom-out" aria-label="Perkecil">&#8722;</button>
               <button type="button" class="btn btn-sm btn-toggle" id="btn-3d-labels" aria-pressed="true">Label: Tampil</button>
+              <button type="button" class="btn btn-sm btn-toggle" id="btn-3d-speed" aria-pressed="false">Kecepatan: 1&#215;</button>
               <button type="button" class="btn btn-sm btn-plum" id="btn-3d-play" aria-pressed="true">Jeda Animasi</button>
             </div>
           </div>
 
           <div class="scene3d-canvas-wrap">
-            <div class="scene3d-loading" id="scene3d-loading">Memuat model 3D WebGL (humanoid &amp; ATM)...</div>
+            <div class="scene3d-loading" id="scene3d-loading">Memuat model 3D WebGL (humanoid Tripo &amp; ATM)...</div>
             <canvas id="scene3d-canvas" class="scene3d-canvas" aria-label="Animasi 3D WebGL penggunaan SONIC-ZK"></canvas>
           </div>
+          <div class="scene3d-progress" aria-hidden="true"><div class="scene3d-progress-fill" id="scene3d-progress-fill"></div></div>
 
           <div class="scene3d-stage-bar" id="scene3d-stage-bar" role="group"></div>
 
