@@ -1,5 +1,6 @@
 /* ==========================================================================
    SONIC-ZK Client-Side Zero-Knowledge Proof Simulator (Groth16-style)
+   Supports Adaptive 3-Tier Local Auth (Fingerprint / Gesture / Clicker)
    Uses Web Crypto SHA-256 with pure-JS deterministic fallback for file://
    ========================================================================== */
 
@@ -10,7 +11,6 @@ window.SonicZK = window.SonicZK || {};
 
   const spentNullifiers = new Set();
 
-  /* Deterministic pure-JS FNV/SHA-style fallback if crypto.subtle is unavailable */
   function fallbackHashHex(input) {
     const seeds = [
       0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a,
@@ -24,9 +24,7 @@ window.SonicZK = window.SonicZK || {};
         h[j] = ((h[j] << 7) | (h[j] >>> 25)) >>> 0;
       }
     }
-    return h.map(function (v) {
-      return v.toString(16).padStart(8, "0");
-    }).join("");
+    return h.map(function (v) { return v.toString(16).padStart(8, "0"); }).join("");
   }
 
   async function sha256Hex(message) {
@@ -45,9 +43,7 @@ window.SonicZK = window.SonicZK || {};
   function makeNonceHex(len) {
     const chars = "0123456789abcdef";
     let out = "";
-    for (let i = 0; i < len; i++) {
-      out += chars[Math.floor(Math.random() * 16)];
-    }
+    for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * 16)];
     return "0x" + out;
   }
 
@@ -58,7 +54,7 @@ window.SonicZK = window.SonicZK || {};
         amount_idr: amount,
         challenge_nonce: makeNonceHex(16),
         timestamp: new Date().toISOString(),
-        protocol: "SONIC-ZK/Groth16-Sim-v1"
+        protocol: "SONIC-ZK/Groth16-Sim-v2"
       };
     },
 
@@ -69,50 +65,52 @@ window.SonicZK = window.SonicZK || {};
     generateProof: async function (params) {
       const start = performance.now();
 
-      const pin = String(params.pin || "");
-      const expectedPin = String(params.expectedPin || "2580");
+      const authMethod = String(params.authMethod || "fingerprint");
+      const sensorType = String(params.sensorType || "capacitive");
+      const authToken = String(params.authToken || "");
+      const expectedToken = String(params.expectedToken || "BIO-FINGERPRINT-LOCAL-OK");
       const salt = String(params.salt || "sonic-zk-vault-salt-v1");
       const balance = Number(params.balance) || 0;
       const amount = Number(params.amount) || 0;
-      const merchantId = String(params.merchantId || "POS-DEMO");
+      const merchantId = String(params.merchantId || "ATM-SMD-04");
       const nonce = String(params.nonce || makeNonceHex(12));
-      const gestureConfidence = Number(params.gestureConfidence) || 97.2;
+      const gestureConfidence = Number(params.gestureConfidence) || 97.4;
       const eegFocus = Number(params.eegFocus) || 68;
 
-      /* Compute cryptographic commitments (SHA-256) */
-      const registeredPinHash = await sha256Hex("PIN|" + expectedPin + "|" + salt);
-      const witnessPinHash = await sha256Hex("PIN|" + pin + "|" + salt);
+      const registeredAuthHash = await sha256Hex("AUTH|" + authMethod + "|" + expectedToken + "|" + salt);
+      const witnessAuthHash = await sha256Hex("AUTH|" + authMethod + "|" + authToken + "|" + salt);
       const balanceCommitment = await sha256Hex("BAL|" + balance + "|" + salt);
       const nullifierHash = "0x" + (await sha256Hex("NULL|" + merchantId + "|" + nonce + "|" + salt)).slice(0, 32);
 
-      /* Evaluate the 3 zk-SNARK Arithmetic Constraints */
-      const pinValid = witnessPinHash === registeredPinHash;
+      const authValid = witnessAuthHash === registeredAuthHash;
       const solventValid = (balance - amount) >= 0;
       const nullifierFresh = !spentNullifiers.has(nullifierHash);
-      const verified = pinValid && solventValid && nullifierFresh;
+      const verified = authValid && solventValid && nullifierFresh;
 
-      /* Synthesize Groth16-style proof elements */
-      const piA = "0x" + (await sha256Hex("PI_A|" + witnessPinHash + "|" + nonce)).slice(0, 40);
+      const piA = "0x" + (await sha256Hex("PI_A|" + witnessAuthHash + "|" + nonce)).slice(0, 40);
       const piB = "0x" + (await sha256Hex("PI_B|" + balanceCommitment + "|" + amount)).slice(0, 40);
       const piC = "0x" + (await sha256Hex("PI_C|" + piA + "|" + piB + "|" + nullifierHash)).slice(0, 40);
 
-      /* Subtle async delay to represent real local NPU proving time */
-      await new Promise(function (resolve) { setTimeout(resolve, 260); });
+      await new Promise(function (resolve) { setTimeout(resolve, 240); });
       const provingTimeMs = Math.max(48, Math.round(performance.now() - start));
 
-      if (verified) {
-        spentNullifiers.add(nullifierHash);
-      }
+      if (verified) spentNullifiers.add(nullifierHash);
+
+      const authLabelMap = {
+        fingerprint: "Sidik Jari HP (" + sensorType + ")",
+        gesture: "Pola 3 Gestur Rahasia",
+        clicker: "Urutan Tombol Saku"
+      };
 
       const constraints = [
         {
-          id: "Auth_PIN_Constraint",
-          label: "Auth_PIN_Constraint",
-          expression: "SHA256(pin || salt) == registeredPinCommitment",
-          passed: pinValid,
-          detail: pinValid
-            ? "Cocok tanpa mengirim digit PIN ke terminal."
-            : "Hash PIN tidak cocok dengan komitmen dompet."
+          id: "Auth_Local_Constraint",
+          label: "Auth_Local_Constraint",
+          expression: "SHA256(localAuthToken || salt) == authCommitment",
+          passed: authValid,
+          detail: authValid
+            ? (authLabelMap[authMethod] || authMethod) + " cocok di Secure Enclave (0 bit keluar)."
+            : "Verifikasi lokal gagal (" + (authLabelMap[authMethod] || authMethod) + " tidak cocok)."
         },
         {
           id: "Solvency_Range_Constraint",
@@ -120,8 +118,8 @@ window.SonicZK = window.SonicZK || {};
           expression: "privateBalance - txAmount >= 0 (range proof 64-bit)",
           passed: solventValid,
           detail: solventValid
-            ? "Kecukupan dana terbukti secara privat (saldo asli tersembunyi)."
-            : "Range proof gagal: dana tidak mencukupi (nominal saldo tetap rahasia)."
+            ? "Kecukupan dana terbukti tanpa mengungkap saldo asli."
+            : "Saldo tidak mencukupi (nominal saldo asli tetap rahasia)."
         },
         {
           id: "Nullifier_Freshness_Constraint",
@@ -129,19 +127,19 @@ window.SonicZK = window.SonicZK || {};
           expression: "nullifierHash ∉ SpentNullifierSet",
           passed: nullifierFresh,
           detail: nullifierFresh
-            ? "Unik & segar — kebal serangan replay / double-spend."
-            : "Nullifier sudah pernah dipakai."
+            ? "Unik & segar — tahan serangan replay / double-spend."
+            : "Nullifier sudah pernah digunakan."
         }
       ];
 
-      /* STRICTLY SEPARATED PAYLOADS */
       const privateWitness = {
-        pin_input: pin ? "•".repeat(pin.length) + " (stays in Secure Enclave)" : "(kosong)",
+        auth_method: authMethod,
+        sensor_hardware: authMethod === "fingerprint" ? sensorType : "non-biometric fallback",
+        auth_secret: "LOCKED IN SECURE ENCLAVE (0 bit transmitted)",
         wallet_balance_idr: balance,
         vault_salt: salt,
-        gesture_vector: "21-keypoint hand skeleton [" + gestureConfidence.toFixed(1) + "% conf]",
-        eeg_focus_index: eegFocus + "%",
-        note: "TIDAK PERNAH meninggalkan smartphone pengguna."
+        gesture_confidence: gestureConfidence.toFixed(1) + "%",
+        eeg_focus_index: eegFocus + "%"
       };
 
       const publicPayload = {
@@ -150,7 +148,8 @@ window.SonicZK = window.SonicZK || {};
         amount_idr: amount,
         challenge_nonce: nonce,
         nullifier_hash: nullifierHash,
-        pin_exposed: "NONE (0 bit)",
+        biometric_exposed: "NONE (0 bit)",
+        pin_or_pattern_exposed: "NONE (0 bit)",
         balance_exposed: "NONE (0 bit)",
         identity_exposed: "NONE (0 bit)",
         proof_size_bytes: 192,
@@ -167,8 +166,6 @@ window.SonicZK = window.SonicZK || {};
         provingTimeMs: provingTimeMs,
         proofSizeBytes: 192,
         nullifierHash: nullifierHash,
-        pinCommitment: "0x" + witnessPinHash.slice(0, 20) + "...",
-        balanceCommitment: "0x" + balanceCommitment.slice(0, 20) + "...",
         proofTuple: { pi_a: piA, pi_b: piB, pi_c: piC },
         constraints: constraints,
         privateWitness: privateWitness,

@@ -1,6 +1,6 @@
 /* ==========================================================================
-   SONIC-ZK 3D Acoustic-AR Soundscape Radar + Screen 03 Live Audio Waveform
-   Palette harmonized to Figma (Obsidian #141213, Dusty Mauve #C49BB0, Plum)
+   SONIC-ZK 3-Sector Asymmetric Acoustic-AR Radar + Live Session Waveform
+   Visualizes Left / Center / Right dominant audio & haptic intensity
    ========================================================================== */
 
 window.SonicZK = window.SonicZK || {};
@@ -12,14 +12,13 @@ window.SonicZK = window.SonicZK || {};
   let ctx = null;
   let rafId = null;
   let width = 460;
-  let height = 295;
-  let focusedIndex = 4;
+  let height = 275;
+  let activeDir = "center"; // "left" | "center" | "right"
+  let menuPhase = "service"; // "service" | "amount"
   let perspective = "user";
   let eyesFree = false;
-  let onNodeSelect = null;
-  let lastNodesPos = [];
+  let onSectorSelect = null;
 
-  /* Screen 03 vertical-bar waveform canvas */
   let waveCanvas = null;
   let waveCtx = null;
   let waveRafId = null;
@@ -51,137 +50,112 @@ window.SonicZK = window.SonicZK || {};
     waveCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function mapNodeToCanvas(node) {
-    const cx = width * 0.5;
-    const headY = height * 0.80;
-    const spreadX = Math.min(width * 0.36, 155);
-    const spreadY = Math.min(height * 0.42, 128);
-    return {
-      x: cx + node.x * spreadX,
-      y: headY - 122 + node.y * spreadY * 0.72
-    };
-  }
-
   function drawFrame(t) {
     if (!ctx) return;
-    const nodes = (window.SonicZK.DATA && window.SonicZK.DATA.SPATIAL_KEYPAD) || [];
     ctx.clearRect(0, 0, width, height);
 
     const cx = width * 0.5;
-    const headY = height * 0.80;
-    const bgGrad = ctx.createRadialGradient(cx, headY - 30, 12, cx, headY - 30, width * 0.6);
-    bgGrad.addColorStop(0, perspective === "bystander" ? "rgba(168, 62, 43, 0.14)" : "rgba(150, 116, 134, 0.22)");
+    const headY = height * 0.78;
+    const bgGrad = ctx.createRadialGradient(cx, headY - 25, 10, cx, headY - 25, width * 0.65);
+    bgGrad.addColorStop(0, perspective === "bystander" ? "rgba(168, 62, 43, 0.14)" : "rgba(150, 116, 134, 0.24)");
     bgGrad.addColorStop(1, "#141213");
     ctx.fillStyle = bgGrad;
     ctx.fillRect(0, 0, width, height);
 
-    // Distance rings
-    ctx.strokeStyle = "rgba(243, 238, 240, 0.12)";
-    ctx.lineWidth = 1;
-    [68, 128, 192].forEach(function (r) {
+    const radius = Math.min(width * 0.43, height * 0.62);
+    const items = menuPhase === "amount"
+      ? (window.SonicZK.DATA && window.SonicZK.DATA.AMOUNT_OPTIONS) || []
+      : (window.SonicZK.DATA && window.SonicZK.DATA.SPATIAL_MENU) || [];
+
+    const activeOpt = items.find(function (i) { return i.dir === activeDir; }) || items[1];
+    const audioProfile = activeOpt ? activeOpt.audio : [30, 100, 30];
+
+    // Draw 3 spatial sectors (Left, Center, Right)
+    const sectors = [
+      { dir: "left",   a0: Math.PI * 1.05, a1: Math.PI * 1.35, mid: Math.PI * 1.20, idx: 0 },
+      { dir: "center", a0: Math.PI * 1.35, a1: Math.PI * 1.65, mid: Math.PI * 1.50, idx: 1 },
+      { dir: "right",  a0: Math.PI * 1.65, a1: Math.PI * 1.95, mid: Math.PI * 1.80, idx: 2 }
+    ];
+
+    sectors.forEach(function (sec) {
+      const opt = items[sec.idx];
+      const intensity = perspective === "bystander" ? 0.08 : (audioProfile[sec.idx] / 100);
+      const isSelected = sec.dir === activeDir;
+
+      // Sector wedge fill proportional to intensity
       ctx.beginPath();
-      ctx.arc(cx, headY, r, Math.PI * 1.05, Math.PI * 1.95);
-      ctx.stroke();
-    });
-
-    // Bystander zone indicator (1m)
-    const bx = Math.min(width - 42, cx + 170);
-    const by = headY - 18;
-    ctx.beginPath();
-    ctx.arc(bx, by, 13, 0, Math.PI * 2);
-    ctx.fillStyle = perspective === "bystander" ? "rgba(224, 107, 88, 0.28)" : "rgba(243, 238, 240, 0.08)";
-    ctx.fill();
-    ctx.strokeStyle = perspective === "bystander" ? "#E06B58" : "rgba(243, 238, 240, 0.35)";
-    ctx.lineWidth = 1.5;
-    ctx.stroke();
-
-    ctx.font = "600 9px ui-monospace, Consolas, monospace";
-    ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#B8ACB2";
-    ctx.textAlign = "center";
-    ctx.fillText("PUBLIK 1m", bx, by + 23);
-    ctx.fillText(perspective === "bystander" ? "0 dB LEAK" : "SILENT", bx, by + 34);
-
-    // Active directional acoustic beam
-    const activeNode = nodes[focusedIndex];
-    if (activeNode && perspective === "user") {
-      const target = mapNodeToCanvas(activeNode);
-      const pulse = (t * 0.0018) % 1;
-      ctx.beginPath();
-      ctx.moveTo(cx, headY - 16);
-      ctx.lineTo(target.x, target.y);
-      ctx.strokeStyle = "rgba(196, 155, 176, 0.65)";
-      ctx.lineWidth = 2;
-      ctx.setLineDash([6, 6]);
-      ctx.lineDashOffset = -t * 0.03;
-      ctx.stroke();
-      ctx.setLineDash([]);
-
-      ctx.beginPath();
-      ctx.arc(target.x, target.y, 17 + pulse * 17, 0, Math.PI * 2);
-      ctx.strokeStyle = "rgba(196, 155, 176, " + ((1 - pulse) * 0.7).toFixed(2) + ")";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-    }
-
-    // Spatial keypad nodes
-    lastNodesPos = [];
-    nodes.forEach(function (node, idx) {
-      const pos = mapNodeToCanvas(node);
-      lastNodesPos.push({ idx: idx, x: pos.x, y: pos.y, node: node });
-      const isFocused = idx === focusedIndex;
-      const r = isFocused ? 16 : 12.5;
-
-      ctx.beginPath();
-      ctx.arc(pos.x, pos.y, r, 0, Math.PI * 2);
-      if (perspective === "bystander") {
-        ctx.fillStyle = "rgba(52, 46, 49, 0.4)";
-        ctx.strokeStyle = "rgba(184, 172, 178, 0.2)";
-      } else if (isFocused) {
-        ctx.fillStyle = node.kind === "confirm" ? "rgba(52, 211, 153, 0.28)" : "rgba(196, 155, 176, 0.30)";
-        ctx.strokeStyle = node.kind === "confirm" ? "#34D399" : "#E4C7D6";
-      } else {
-        ctx.fillStyle = "rgba(28, 26, 27, 0.88)";
-        ctx.strokeStyle = "rgba(196, 155, 176, 0.34)";
-      }
-      ctx.lineWidth = isFocused ? 2.4 : 1.2;
+      ctx.moveTo(cx, headY);
+      ctx.arc(cx, headY, radius * (0.62 + intensity * 0.42), sec.a0, sec.a1);
+      ctx.closePath();
+      ctx.fillStyle = perspective === "bystander"
+        ? "rgba(80, 72, 76, 0.16)"
+        : (isSelected ? "rgba(196, 155, 176, 0.34)" : "rgba(150, 116, 134, 0.09)");
       ctx.fill();
+      ctx.strokeStyle = isSelected && perspective === "user"
+        ? "#E4C7D6"
+        : "rgba(243, 238, 240, 0.16)";
+      ctx.lineWidth = isSelected ? 2 : 1;
       ctx.stroke();
 
+      // Pulsing acoustic wave arcs in active sector
+      if (perspective === "user" && isSelected) {
+        for (let k = 0; k < 2; k++) {
+          const p = ((t * 0.0014 + k * 0.5) % 1);
+          ctx.beginPath();
+          ctx.arc(cx, headY, 34 + p * (radius * 0.72), sec.a0 + 0.04, sec.a1 - 0.04);
+          ctx.strokeStyle = "rgba(228, 199, 214, " + ((1 - p) * 0.85).toFixed(2) + ")";
+          ctx.lineWidth = 2.5;
+          ctx.stroke();
+        }
+      }
+
+      // Sector label
+      const lr = radius * 0.76;
+      const lx = cx + Math.cos(sec.mid) * lr;
+      const ly = headY + Math.sin(sec.mid) * lr;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       if (perspective === "bystander") {
-        ctx.fillStyle = "rgba(184, 172, 178, 0.3)";
+        ctx.fillStyle = "rgba(184, 172, 178, 0.35)";
         ctx.font = "700 10px ui-monospace, Consolas, monospace";
-        ctx.fillText("?", pos.x, pos.y);
+        ctx.fillText("0 dB", lx, ly);
       } else if (eyesFree) {
-        ctx.fillStyle = isFocused ? "#E4C7D6" : "rgba(184, 172, 178, 0.4)";
-        ctx.font = "700 11px ui-monospace, Consolas, monospace";
-        ctx.fillText("•", pos.x, pos.y);
-      } else {
-        ctx.fillStyle = isFocused ? "#FFFFFF" : "#D9CDD3";
-        ctx.font = "700 " + (node.label.length > 2 ? "8px" : "11px") + " ui-monospace, Consolas, monospace";
-        ctx.fillText(node.label === "Hapus" ? "DEL" : (node.label === "Kirim" ? "OK" : node.label), pos.x, pos.y);
+        ctx.fillStyle = isSelected ? "#FFFFFF" : "#9F969A";
+        ctx.font = "700 10px ui-monospace, Consolas, monospace";
+        ctx.fillText(sec.dir.toUpperCase() + " " + audioProfile[sec.idx] + "%", lx, ly);
+      } else if (opt) {
+        ctx.fillStyle = isSelected ? "#FFFFFF" : "#C9BCC2";
+        ctx.font = "700 10px ui-monospace, Consolas, monospace";
+        ctx.fillText(opt.dirLabel + " · " + audioProfile[sec.idx] + "%", lx, ly - 8);
+        ctx.font = "600 11px Inter, -apple-system, sans-serif";
+        ctx.fillText(opt.shortTitle || opt.title, lx, ly + 8);
       }
     });
 
-    // User head icon with bone-conduction arcs
+    // User head & asymmetric bone-conduction ear arcs
     ctx.beginPath();
-    ctx.arc(cx, headY, 19, 0, Math.PI * 2);
+    ctx.arc(cx, headY, 20, 0, Math.PI * 2);
     ctx.fillStyle = "#221A1F";
     ctx.strokeStyle = "#C49BB0";
     ctx.lineWidth = 2;
     ctx.fill();
     ctx.stroke();
 
-    const arcPulse = Math.sin(t * 0.008) * 0.25 + 0.75;
     if (perspective === "user") {
-      [-1, 1].forEach(function (side) {
-        ctx.beginPath();
-        ctx.arc(cx + side * 21, headY, 7, side === -1 ? Math.PI * 0.7 : -Math.PI * 0.3, side === -1 ? Math.PI * 1.3 : Math.PI * 0.3);
-        ctx.strokeStyle = "rgba(228, 199, 214, " + arcPulse.toFixed(2) + ")";
-        ctx.lineWidth = 2.4;
-        ctx.stroke();
-      });
+      const leftGain = audioProfile[0] / 100;
+      const rightGain = audioProfile[2] / 100;
+      // Left ear arc
+      ctx.beginPath();
+      ctx.arc(cx - 22, headY, 6 + leftGain * 5, Math.PI * 0.65, Math.PI * 1.35);
+      ctx.strokeStyle = "rgba(228, 199, 214, " + Math.max(0.25, leftGain).toFixed(2) + ")";
+      ctx.lineWidth = 1.5 + leftGain * 3;
+      ctx.stroke();
+      // Right ear arc
+      ctx.beginPath();
+      ctx.arc(cx + 22, headY, 6 + rightGain * 5, -Math.PI * 0.35, Math.PI * 0.35);
+      ctx.strokeStyle = "rgba(228, 199, 214, " + Math.max(0.25, rightGain).toFixed(2) + ")";
+      ctx.lineWidth = 1.5 + rightGain * 3;
+      ctx.stroke();
     }
 
     ctx.font = "700 9px ui-monospace, Consolas, monospace";
@@ -189,20 +163,23 @@ window.SonicZK = window.SonicZK || {};
     ctx.textAlign = "center";
     ctx.fillText("USER", cx, headY + 1);
 
+    // Top telemetry strip
     ctx.textAlign = "left";
     ctx.font = "600 10px ui-monospace, Consolas, monospace";
     ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#E4C7D6";
     const statusText = perspective === "bystander"
-      ? "MODE PUBLIK (1m): AUDIO & KEYPAD TIDAK TERDETEKSI"
-      : (activeNode
-          ? "PAN " + activeNode.pan.toFixed(2) + " · PITCH " + activeNode.pitch + " Hz · " + activeNode.elev.toUpperCase()
-          : "AUDIO SPASIAL AKTIF");
+      ? "MODE PUBLIK (1 m): AUDIO & GETARAN TIDAK TERDETEKSI (0 dB)"
+      : "SPASIAL " + activeDir.toUpperCase() + " · L " + audioProfile[0] + "% · C " + audioProfile[1] + "% · R " + audioProfile[2] + "%";
     ctx.fillText(statusText, 12, 16);
+
+    // Bystander marker bottom right
+    ctx.textAlign = "right";
+    ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#9F969A";
+    ctx.fillText("PUBLIK 1,0 m · 0 dB LEAK", width - 12, height - 10);
 
     rafId = window.requestAnimationFrame(drawFrame);
   }
 
-  /* Animated symmetric vertical-bar waveform matching Figma Screen 03 */
   function drawWaveform(t) {
     if (!waveCtx) return;
     waveCtx.clearRect(0, 0, waveW, waveH);
@@ -211,7 +188,6 @@ window.SonicZK = window.SonicZK || {};
     const gap = waveW / bars;
     const barW = Math.max(2, Math.min(3.2, gap * 0.38));
     const midY = waveH / 2;
-
     waveEnergy = Math.max(0.55, waveEnergy * 0.96);
 
     for (let i = 0; i < bars; i++) {
@@ -220,17 +196,17 @@ window.SonicZK = window.SonicZK || {};
 
       let amp;
       if (perspective === "bystander") {
-        amp = 2; // Flat silent line for bystander perspective
+        amp = 2;
       } else {
+        // Skew waveform energy subtly toward activeDir (Left / Center / Right)
+        const pos = i / (bars - 1);
+        const dirBias = activeDir === "left" ? (1.25 - pos * 0.85) : (activeDir === "right" ? (0.4 + pos * 0.85) : 1.0);
         const wave = Math.abs(Math.sin(t * 0.0042 + i * 0.52) * Math.cos(t * 0.0021 - i * 0.28));
-        amp = (4 + wave * (waveH * 0.42) * waveEnergy) * envelope;
+        amp = (4 + wave * (waveH * 0.40) * waveEnergy * dirBias) * envelope;
       }
 
       const x = i * gap + (gap - barW) / 2;
-      const isPeak = amp > waveH * 0.22;
-      waveCtx.fillStyle = perspective === "bystander"
-        ? "#4C4448"
-        : (isPeak ? "#E06B58" : "#967486");
+      waveCtx.fillStyle = perspective === "bystander" ? "#4C4448" : (amp > waveH * 0.22 ? "#E06B58" : "#967486");
       waveCtx.fillRect(x, midY - amp, barW, amp * 2);
     }
 
@@ -240,23 +216,18 @@ window.SonicZK = window.SonicZK || {};
   const RadarView = {
     init: function (canvasId, onSelect) {
       canvas = document.getElementById(canvasId);
-      onNodeSelect = onSelect;
+      onSectorSelect = onSelect;
       if (!canvas) return;
       ctx = canvas.getContext("2d");
       resize();
 
       canvas.addEventListener("click", function (e) {
-        if (!onNodeSelect) return;
+        if (!onSectorSelect) return;
         const rect = canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
-        for (let i = 0; i < lastNodesPos.length; i++) {
-          const item = lastNodesPos[i];
-          if (Math.hypot(mx - item.x, my - item.y) <= 22) {
-            onNodeSelect(item.idx);
-            break;
-          }
-        }
+        const x = e.clientX - rect.left;
+        const rel = x / rect.width;
+        const dir = rel < 0.34 ? "left" : (rel > 0.66 ? "right" : "center");
+        onSectorSelect(dir);
       });
 
       if (rafId) window.cancelAnimationFrame(rafId);
@@ -272,9 +243,7 @@ window.SonicZK = window.SonicZK || {};
       waveRafId = window.requestAnimationFrame(drawWaveform);
     },
 
-    pulseWaveform: function () {
-      waveEnergy = 1.25;
-    },
+    pulseWaveform: function () { waveEnergy = 1.25; },
 
     resize: function () {
       resize();
@@ -284,7 +253,8 @@ window.SonicZK = window.SonicZK || {};
     resizeWaveform: resizeWaveform,
 
     setState: function (opts) {
-      if (typeof opts.focusedIndex === "number") focusedIndex = opts.focusedIndex;
+      if (opts.activeDir) activeDir = opts.activeDir;
+      if (opts.menuPhase) menuPhase = opts.menuPhase;
       if (opts.perspective) perspective = opts.perspective;
       if (typeof opts.eyesFree === "boolean") eyesFree = opts.eyesFree;
     }

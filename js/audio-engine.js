@@ -1,6 +1,6 @@
 /* ==========================================================================
    SONIC-ZK Binaural 3D Spatial Audio Engine (Web Audio API)
-   Dual-Perspective Channel: Bone-Conduction (User) vs Public 1m (Bystander)
+   Asymmetric Left/Center/Right Panning + Bystander 1 m (0 dB) Isolation
    ========================================================================== */
 
 window.SonicZK = window.SonicZK || {};
@@ -13,9 +13,9 @@ window.SonicZK = window.SonicZK || {};
   let ambienceNode = null;
   let ambienceGain = null;
   let enabled = true;
-  let perspective = "user"; // "user" | "bystander"
-  let eegLoad = 32; // 0..100
-  let preferredPanBias = 0; // -0.4..0.4 from Screen 02 Left/Center/Right
+  let perspective = "user";
+  let eegLoad = 32;
+  let preferredPanBias = 0;
 
   function ensureContext() {
     if (!enabled) return null;
@@ -27,9 +27,7 @@ window.SonicZK = window.SonicZK || {};
       masterGain.gain.value = 0.85;
       masterGain.connect(ctx.destination);
     }
-    if (ctx.state === "suspended") {
-      ctx.resume().catch(function () {});
-    }
+    if (ctx.state === "suspended") ctx.resume().catch(function () {});
     return ctx;
   }
 
@@ -57,7 +55,7 @@ window.SonicZK = window.SonicZK || {};
     filter.Q.value = 0.9;
 
     ambienceGain = c.createGain();
-    ambienceGain.gain.value = perspective === "bystander" ? 0.065 : 0.008;
+    ambienceGain.gain.value = perspective === "bystander" ? 0.065 : 0.006;
 
     ambienceNode.connect(filter);
     filter.connect(ambienceGain);
@@ -72,11 +70,7 @@ window.SonicZK = window.SonicZK || {};
   }
 
   function cancelSpeech() {
-    try {
-      if ("speechSynthesis" in window) {
-        window.speechSynthesis.cancel();
-      }
-    } catch (_) {}
+    try { if ("speechSynthesis" in window) window.speechSynthesis.cancel(); } catch (_) {}
   }
 
   function speak(text, options) {
@@ -106,9 +100,7 @@ window.SonicZK = window.SonicZK || {};
 
     osc.type = type || "sine";
     osc.frequency.setValueAtTime(freq || 440, now);
-    if (endFreq) {
-      osc.frequency.exponentialRampToValueAtTime(endFreq, now + (duration || 0.14));
-    }
+    if (endFreq) osc.frequency.exponentialRampToValueAtTime(endFreq, now + (duration || 0.14));
 
     const peak = gain || 0.22;
     env.gain.setValueAtTime(0.0001, now);
@@ -117,7 +109,7 @@ window.SonicZK = window.SonicZK || {};
 
     osc.connect(env);
     if (panner) {
-      const p = Math.max(-1, Math.min(1, (pan || 0) + preferredPanBias * 0.25));
+      const p = Math.max(-1, Math.min(1, pan !== undefined ? pan : preferredPanBias * 0.25));
       panner.pan.setValueAtTime(p, now);
       env.connect(panner);
       panner.connect(masterGain);
@@ -141,9 +133,7 @@ window.SonicZK = window.SonicZK || {};
       updateAmbienceLevel();
     },
 
-    isEnabled: function () {
-      return enabled;
-    },
+    isEnabled: function () { return enabled; },
 
     setPerspective: function (mode) {
       perspective = mode === "bystander" ? "bystander" : "user";
@@ -155,9 +145,7 @@ window.SonicZK = window.SonicZK || {};
       updateAmbienceLevel();
     },
 
-    getPerspective: function () {
-      return perspective;
-    },
+    getPerspective: function () { return perspective; },
 
     setEegLoad: function (load) {
       eegLoad = Math.max(0, Math.min(100, Number(load) || 0));
@@ -165,7 +153,7 @@ window.SonicZK = window.SonicZK || {};
     },
 
     setDirectionBias: function (dir) {
-      preferredPanBias = dir === "left" ? -0.82 : (dir === "right" ? 0.82 : 0);
+      preferredPanBias = dir === "left" ? -0.88 : (dir === "right" ? 0.88 : 0);
     },
 
     playDirectionCue: function (dir) {
@@ -173,22 +161,44 @@ window.SonicZK = window.SonicZK || {};
       const item = dirs[dir] || { pan: 0, freq: 560, spoken: "Arah tengah." };
       preferredPanBias = item.pan;
       if (perspective === "bystander") return;
-      playTone({ freq: item.freq, pan: item.pan, duration: 0.2, gain: 0.22, type: "sine" });
+      playTone({ freq: item.freq, pan: item.pan, duration: 0.22, gain: 0.24, type: "sine" });
       speak(item.spoken);
     },
 
-    playSpatialFocus: function (node) {
-      if (!node || perspective === "bystander") return;
-      playTone({
-        freq: node.pitch,
-        endFreq: node.pitch * 1.03,
-        pan: node.pan,
-        duration: eegLoad > 75 ? 0.08 : 0.13,
-        gain: 0.2,
-        type: node.kind === "confirm" ? "triangle" : "sine"
-      });
-      if (eegLoad <= 75) {
-        speak(node.spoken, { rate: 1.25 });
+    /* Asymmetric dual-channel spatial pulse (dominant side louder) */
+    playSpatialOption: function (opt, customSpeech) {
+      if (!opt || perspective === "bystander") return;
+      const aL = (opt.audio && opt.audio[0] ? opt.audio[0] : 50) / 100;
+      const aR = (opt.audio && opt.audio[2] ? opt.audio[2] : 50) / 100;
+      // Left ear tone scaled by Left intensity
+      playTone({ freq: opt.pitch, pan: -0.92, duration: eegLoad > 75 ? 0.11 : 0.22, gain: Math.max(0.03, aL * 0.24), type: "sine" });
+      // Right ear tone scaled by Right intensity
+      playTone({ freq: opt.pitch, pan:  0.92, duration: eegLoad > 75 ? 0.11 : 0.22, gain: Math.max(0.03, aR * 0.24), type: "sine" });
+      // Second confirmation pulse slightly higher on dominant direction
+      setTimeout(function () {
+        playTone({ freq: opt.pitch * 1.18, pan: opt.pan, duration: 0.12, gain: 0.18, type: "triangle" });
+      }, 115);
+
+      if (eegLoad <= 75 || customSpeech) {
+        speak(customSpeech || opt.spoken, { rate: 1.18, force: Boolean(customSpeech) });
+      }
+    },
+
+    playFingerprintScan: function (sensorType) {
+      if (perspective === "bystander") return;
+      if (sensorType === "ultrasonic") {
+        playTone({ freq: 920, endFreq: 1480, pan: 0, duration: 0.22, gain: 0.16, type: "sine" });
+      } else {
+        playTone({ freq: 480, endFreq: 640, pan: 0, duration: 0.12, gain: 0.20, type: "triangle" });
+      }
+    },
+
+    playClickerTone: function (kind) {
+      if (perspective === "bystander") return;
+      if (kind === "L") {
+        playTone({ freq: 340, endFreq: 320, pan: -0.25, duration: 0.28, gain: 0.22, type: "triangle" });
+      } else {
+        playTone({ freq: 680, endFreq: 740, pan: 0.25, duration: 0.08, gain: 0.22, type: "square" });
       }
     },
 
@@ -197,32 +207,31 @@ window.SonicZK = window.SonicZK || {};
     },
 
     playPinchClick: function (pan, pitch) {
-      playTone({ freq: (pitch || 520) * 1.15, endFreq: (pitch || 520) * 1.45, pan: pan || 0, duration: 0.075, gain: 0.24, type: "square" });
+      playTone({ freq: (pitch || 520) * 1.15, endFreq: (pitch || 520) * 1.45, pan: pan || 0, duration: 0.075, gain: 0.22, type: "square" });
     },
 
-    playNfcLock: function (amountText) {
+    playNfcLock: function () {
       if (perspective === "bystander") return;
       playTone({ freq: 587.33, pan: -0.25, duration: 0.18, gain: 0.2, type: "sine" });
       setTimeout(function () {
         playTone({ freq: 880, pan: 0.25, duration: 0.28, gain: 0.2, type: "sine" });
       }, 95);
-      speak("Sesi privat aktif. Nominal " + amountText + ". Layar terminal disembunyikan.");
+      speak("Sesi privat aktif. Pilih Kiri untuk tarik tunai, Tengah untuk cek saldo, atau Kanan untuk pembayaran.");
     },
 
     playZkVerified: function () {
       if (perspective === "bystander") return;
-      const chord = [
+      [
         { freq: 523.25, pan: -0.5, delay: 0 },
         { freq: 659.25, pan: 0.0, delay: 90 },
         { freq: 783.99, pan: 0.5, delay: 180 },
         { freq: 1046.5, pan: 0.0, delay: 290 }
-      ];
-      chord.forEach(function (n) {
+      ].forEach(function (n) {
         setTimeout(function () {
           playTone({ freq: n.freq, pan: n.pan, duration: 0.36, gain: 0.18, type: "sine" });
         }, n.delay);
       });
-      speak("Terverifikasi Zero-Knowledge. Transaksi disetujui tanpa mengekspos PIN atau saldo.", { force: true });
+      speak("Bukti Zero-Knowledge terverifikasi. Transaksi disetujui.", { force: true });
     },
 
     playErrorBuzz: function (reason) {
@@ -231,7 +240,7 @@ window.SonicZK = window.SonicZK || {};
       setTimeout(function () {
         playTone({ freq: 165, endFreq: 110, pan: 0.3, duration: 0.22, gain: 0.26, type: "sawtooth" });
       }, 170);
-      speak(reason || "Bukti ditolak. PIN atau saldo tidak memenuhi syarat.", { force: true });
+      speak(reason || "Bukti ditolak secara privat.", { force: true });
     },
 
     playSpatialSweep: function () {
@@ -239,19 +248,16 @@ window.SonicZK = window.SonicZK || {};
         startAmbience();
         return;
       }
-      const cues = [
-        { pan: -0.9, freq: 380, delay: 0 },
-        { pan: -0.45, freq: 480, delay: 180 },
-        { pan: 0, freq: 580, delay: 360 },
-        { pan: 0.45, freq: 680, delay: 540 },
-        { pan: 0.9, freq: 780, delay: 720 }
-      ];
-      cues.forEach(function (c) {
+      [
+        { pan: -0.9, freq: 430, delay: 0 },
+        { pan: 0,    freq: 560, delay: 260 },
+        { pan: 0.9,  freq: 700, delay: 520 }
+      ].forEach(function (c) {
         setTimeout(function () {
-          playTone({ freq: c.freq, pan: c.pan, duration: 0.16, gain: 0.2, type: "sine" });
+          playTone({ freq: c.freq, pan: c.pan, duration: 0.2, gain: 0.22, type: "sine" });
         }, c.delay);
       });
-      speak("Uji audio spasial tiga dimensi dari kiri ke kanan aktif.");
+      speak("Uji arah kiri, tengah, dan kanan aktif.");
     }
   };
 
