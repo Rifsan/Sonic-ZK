@@ -16,8 +16,8 @@ Purwarupa **konsep awal (*early concept*)** berbentuk simulasi aplikasi web inte
    - **Lapis 2 (Fallback HP tanpa sidik jari):** *Secret Gesture Pattern* — cukup 3 gestur ringan (`Kiri → Pinch → Kanan`).
    - **Lapis 3 (Fallback kondisi gelap / tanpa kamera):** *Pocket Clicker Sequence* — urutan klik tombol saku (`Pendek → Pendek → Tahan`).
 3. **Visualisasi WebGL 3D PBR (`Demo 3D`)**
-   - Menggunakan **Three.js v0.170.0** lokal + karakter humanoid ter-rig (`assets/models/user-human.glb`) + aset industri *beveled* hasil **Blender 5.1** (`atm-kiosk.glb`, `smart-glasses.glb`, `smartphone.glb`).
-   - Tanpa geometri kotak-kotak sederhana: layar ATM dan smartphone memakai *CanvasTexture* dinamis (`Screen A / B / C`), kacamata *bone-conduction* menempel pada tulang kepala, animasi lengan melakukan tap NFC dan gestur ke 3 kartu menu melayang, serta pencairan uang kertas dari slot ATM.
+   - Menggunakan **Three.js v0.170.0** lokal + karakter 3D asli ter-rig yang diekspor dari aset lokal Anda (`assets/models/user-human.glb` dan `assets/models/bystander-human.glb`) + aset industri *beveled* hasil **Blender 5.1** (`atm-kiosk.glb`, `smart-glasses.glb`, `smartphone.glb`).
+   - Tanpa geometri kotak-kotak sederhana: layar ATM dan smartphone memakai *CanvasTexture* dinamis (`Screen A / B / C`), kacamata *bone-conduction* menempel pada tulang kepala, animasi *quaternion* lengan melakukan tap NFC dan gestur ke 3 kartu menu melayang, serta pencairan uang kertas dari slot ATM.
 
 ## Batasan Konsep Awal
 
