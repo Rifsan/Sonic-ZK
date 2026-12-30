@@ -217,7 +217,11 @@ window.SonicZK = window.SonicZK || {};
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    // Phone_Screen UV has V=0 at finger/top end (flipY=false) and U=1 on left/thumb side (mirror X)
     tex.flipY = false;
+    tex.wrapS = THREE.RepeatWrapping;
+    tex.repeat.x = -1;
+    tex.offset.x = 1;
     return tex;
   }
 
