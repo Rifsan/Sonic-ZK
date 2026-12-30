@@ -35,10 +35,10 @@ export function buildLocations(scene) {
     return new T.MeshBasicMaterial({map,toneMapped:false});
   }
   const displayMats = [
-    lettering("Tempel ponsel","N F C    /    S O N I C","#4e3342"),
-    lettering("Sesi privat","LANJUTKAN DI PONSEL","#131116"),
-    lettering("Disetujui","PEMBAYARAN SELESAI","#165541"),
-    lettering("Dibatalkan","SESI DITUTUP","#532e3c")
+    lettering("Tap phone","N F C    /    S O N I C","#4e3342"),
+    lettering("Private session","CONTINUE ON PHONE","#131116"),
+    lettering("Approved","PAYMENT COMPLETE","#165541"),
+    lettering("Canceled","SESSION CLOSED","#532e3c")
   ];
   for (let i=1;i<=2;i++) {
     const g = terminals[i], cafe = i === 1;
@@ -59,7 +59,7 @@ export function buildLocations(scene) {
     face.rotation.y=-Math.PI/2;
     displays.push(face);
     const sign = mesh(g,new T.PlaneGeometry(.76,.255),
-      lettering(cafe ? "Kopi Senja" : "Segar Mart", cafe ? "K A F E" : "M I N I M A R K E T", cafe ? "#513327" : "#165342"),
+      lettering(cafe ? "Kopi Senja" : "Segar Mart", cafe ? "C A F É" : "G R O C E R Y", cafe ? "#513327" : "#165342"),
       .118,.48,0);
     sign.rotation.y=-Math.PI/2;
     // Objects on the far side keep the customer's hand path clear.

@@ -97,9 +97,9 @@ window.SonicZK = window.SonicZK || {};
       if (verified) spentNullifiers.add(nullifierHash);
 
       const authLabelMap = {
-        fingerprint: "Sidik Jari HP (" + sensorType + ")",
-        gesture: "Pola 3 Gestur Rahasia",
-        clicker: "Urutan Tombol Saku"
+        fingerprint: "Phone fingerprint (" + sensorType + ")",
+        gesture: "Secret three-gesture pattern",
+        clicker: "Pocket clicker sequence"
       };
 
       const constraints = [
@@ -109,8 +109,8 @@ window.SonicZK = window.SonicZK || {};
           expression: "SHA256(localAuthToken || salt) == authCommitment",
           passed: authValid,
           detail: authValid
-            ? (authLabelMap[authMethod] || authMethod) + " cocok di Secure Enclave (0 bit keluar)."
-            : "Verifikasi lokal gagal (" + (authLabelMap[authMethod] || authMethod) + " tidak cocok)."
+            ? (authLabelMap[authMethod] || authMethod) + " matched in the Secure Enclave (0 bits sent)."
+            : "Local verification failed (" + (authLabelMap[authMethod] || authMethod) + " did not match)."
         },
         {
           id: "Solvency_Range_Constraint",
@@ -118,8 +118,8 @@ window.SonicZK = window.SonicZK || {};
           expression: "privateBalance - txAmount >= 0 (range proof 64-bit)",
           passed: solventValid,
           detail: solventValid
-            ? "Kecukupan dana terbukti tanpa mengungkap saldo asli."
-            : "Saldo tidak mencukupi (nominal saldo asli tetap rahasia)."
+            ? "Sufficient funds confirmed without revealing the balance."
+            : "Insufficient funds. Your balance stays private."
         },
         {
           id: "Nullifier_Freshness_Constraint",
@@ -127,15 +127,15 @@ window.SonicZK = window.SonicZK || {};
           expression: "nullifierHash ∉ SpentNullifierSet",
           passed: nullifierFresh,
           detail: nullifierFresh
-            ? "Unik & segar — tahan serangan replay / double-spend."
-            : "Nullifier sudah pernah digunakan."
+            ? "Fresh, unique identifier for replay and double-spend protection."
+            : "This nullifier has already been used."
         }
       ];
 
       const privateWitness = {
         auth_method: authMethod,
         sensor_hardware: authMethod === "fingerprint" ? sensorType : "non-biometric fallback",
-        auth_secret: "LOCKED IN SECURE ENCLAVE (0 bit transmitted)",
+        auth_secret: "LOCKED IN SECURE ENCLAVE (0 bits transmitted)",
         wallet_balance_idr: balance,
         vault_salt: salt,
         gesture_confidence: gestureConfidence.toFixed(1) + "%",
@@ -148,10 +148,10 @@ window.SonicZK = window.SonicZK || {};
         amount_idr: amount,
         challenge_nonce: nonce,
         nullifier_hash: nullifierHash,
-        biometric_exposed: "NONE (0 bit)",
-        pin_or_pattern_exposed: "NONE (0 bit)",
-        balance_exposed: "NONE (0 bit)",
-        identity_exposed: "NONE (0 bit)",
+        biometric_exposed: "NONE (0 bits)",
+        pin_or_pattern_exposed: "NONE (0 bits)",
+        balance_exposed: "NONE (0 bits)",
+        identity_exposed: "NONE (0 bits)",
         proof_size_bytes: 192,
         proof: {
           pi_a: piA.slice(0, 18) + "...",

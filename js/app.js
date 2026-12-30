@@ -39,7 +39,7 @@ window.SonicZK = window.SonicZK || {};
   };
 
   function formatIDR(amount) {
-    return "Rp " + Number(amount || 0).toLocaleString("id-ID");
+    return "Rp " + Number(amount || 0).toLocaleString("en-US");
   }
 
   function formatTimer(sec) {
@@ -83,10 +83,10 @@ window.SonicZK = window.SonicZK || {};
 
   function guidance() {
     const sc = getScenario();
-    if (sc.payment) return sc.place + ". Tagihan " + formatIDR(sc.amount) + ". Kiri untuk batal, kanan untuk bayar.";
-    if (sc.id === "insufficient-balance") return "Uji saldo kurang. Tagihan " + formatIDR(sc.amount) + ".";
-    if (state.menuPhase === "amount") return "Pilih nominal. Kiri seratus ribu, tengah tiga ratus ribu, kanan lima ratus ribu rupiah.";
-    return "Kiri untuk tarik tunai, tengah untuk cek saldo, kanan untuk bayar atau transfer.";
+    if (sc.payment) return sc.place + ". Total " + formatIDR(sc.amount) + ". Choose left to cancel or right to pay.";
+    if (sc.id === "insufficient-balance") return "Insufficient funds test. Total " + formatIDR(sc.amount) + ".";
+    if (state.menuPhase === "amount") return "Choose an amount. Left for Rp 100,000, center for Rp 300,000 or right for Rp 500,000.";
+    return "Choose left to withdraw cash, center to check your balance or right to pay or transfer money.";
   }
 
   function notifyUser(message) {
@@ -96,7 +96,7 @@ window.SonicZK = window.SonicZK || {};
 
   function cancelTransaction() {
     resetSimulation();
-    const message = "Transaksi dibatalkan. Saldo tetap " + formatIDR(state.walletBalance) + ".";
+    const message = "Transaction canceled. Your balance is still " + formatIDR(state.walletBalance) + ".";
     notifyUser(message);
     window.SonicZK.AudioEngine.guide(message);
     document.getElementById("btn-mobile-nfc-pad").focus({ preventScroll: true });
@@ -131,10 +131,10 @@ window.SonicZK = window.SonicZK || {};
     stopSessionTimer();
     state.sessionSeconds = 0;
     const el = document.getElementById("session-timer-text");
-    if (el) el.textContent = "00:00 • SIMULASI";
+    if (el) el.textContent = "00:00 • SIMULATION";
     state.sessionTimerId = window.setInterval(function () {
       state.sessionSeconds += 1;
-      if (el) el.textContent = formatTimer(state.sessionSeconds) + " • SIMULASI";
+      if (el) el.textContent = formatTimer(state.sessionSeconds) + " • SIMULATION";
     }, 1000);
   }
 
@@ -221,10 +221,10 @@ window.SonicZK = window.SonicZK || {};
     renderSpatialMenu();
     renderReceiptAndDispense();
     appendEventLog(
-      "PRIVASI",
+      "PRIVACY",
       state.perspective === "bystander"
-        ? "Mode pengamat. Panduan dibisukan dalam simulasi."
-        : "Mode Pengguna Netra: bone-conduction aktif.",
+        ? "Bystander mode. The simulation has muted the audio guide."
+        : "User mode. Bone conduction is active.",
       state.perspective === "bystander" ? "warn" : "audio"
     );
   }
@@ -276,17 +276,17 @@ window.SonicZK = window.SonicZK || {};
     const confirm = document.getElementById("btn-spatial-confirm");
     const phoneCta = document.querySelector("#btn-m03-authorize span");
     const ready = isAmount || opt.id === "pay" || sc.id === "insufficient-balance";
-    const action = ready ? getAuthMeta().cta : opt.id === "cancel" ? "Konfirmasi batal" :
-      opt.id === "balance" ? "Dengarkan saldo" : "Pilih nominal";
+    const action = ready ? getAuthMeta().cta : opt.id === "cancel" ? "Confirm cancellation" :
+      opt.id === "balance" ? "Hear balance" : "Choose amount";
     phoneCta.textContent = action;
     document.querySelector(".m-private-action-box").hidden = payment && opt.id === "cancel";
-    confirm.textContent = ready ? "Lanjut ke verifikasi lokal" : action;
-    document.getElementById("radar-title").textContent = payment ? "Pembayaran kasir" : "Menu ATM";
+    confirm.textContent = ready ? "Continue to verification" : action;
+    document.getElementById("radar-title").textContent = payment ? "Checkout payment" : "ATM menu";
     phaseLabel.textContent = guidance();
     document.getElementById("phone-guide").textContent = payment
-      ? "Dengarkan tagihan melalui kacamata atau gunakan tombol saku."
-      : "Pilih arah, lalu konfirmasi. Gunakan panah dan Spasi atau sentuh pilihan.";
-    bill.textContent = payment ? guidance() : isAmount ? "Nominal terpilih " + opt.title :
+      ? "Listen to the total through your glasses or use the pocket clicker."
+      : "Select an option, then confirm. Use the arrow keys and Space or tap an option.";
+    bill.textContent = payment ? guidance() : isAmount ? "Selected amount " + opt.title :
       sc.id === "insufficient-balance" ? guidance() : opt.desc;
     container.classList.toggle("is-payment", payment);
     phone.classList.toggle("is-payment", payment);
@@ -307,7 +307,7 @@ window.SonicZK = window.SonicZK || {};
         '<button type="button" class="spatial-choice-card' + (active ? ' is-selected' : '') + '" data-spatial-dir="' + item.dir + '">' +
           '<span class="spatial-choice-dir">' + item.dirLabel + ' · ' + domPct + '%</span>' +
           '<span class="spatial-choice-title">' + item.title + '</span>' +
-          '<span class="spatial-choice-sub">' + (isAmount ? "Suara & getaran " + item.dirLabel.toLowerCase() + " dominan" : item.desc) + '</span>' +
+          '<span class="spatial-choice-sub">' + (isAmount ? "Strongest audio and vibration in the " + item.dirLabel.toLowerCase() + " channel" : item.desc) + '</span>' +
         '</button>'
       );
     }).join("");
@@ -369,7 +369,7 @@ window.SonicZK = window.SonicZK || {};
     }
     if (state.menuPhase === "service" && state.scenarioId !== "insufficient-balance") {
       if (opt.id === "balance") {
-        const msg = "Saldo privat " + formatIDR(state.walletBalance) + ".";
+        const msg = "Private balance " + formatIDR(state.walletBalance) + ".";
         if (state.perspective === "user") {
           document.getElementById("phone-bill").textContent = msg;
           window.SonicZK.AudioEngine.guide(msg);
@@ -386,7 +386,7 @@ window.SonicZK = window.SonicZK || {};
       renderSpatialMenu();
       return;
     }
-    const msg = "Konfirmasi " + formatIDR(getTxAmount()) + " dengan " + getAuthMeta().shortLabel + ".";
+    const msg = "Confirm " + formatIDR(getTxAmount()) + " with " + getAuthMeta().shortLabel + ".";
     notifyUser(msg);
     window.SonicZK.AudioEngine.guide(msg);
     const target = state.authMethod === "fingerprint" ? "#btn-fp-verify" : "[data-auth-pane].is-active button";
@@ -420,7 +420,7 @@ window.SonicZK = window.SonicZK || {};
     // Gesture pattern slots
     const gEl = document.getElementById("gesture-pattern-slots");
     if (gEl) {
-      const labelMap = { left: "KIRI", pinch: "PINCH", right: "KANAN", up: "ATAS", down: "BAWAH" };
+      const labelMap = { left: "LEFT", pinch: "PINCH", right: "RIGHT", up: "UP", down: "DOWN" };
       const slots = [0, 1, 2].map(function (i) {
         const v = state.gestureInput[i];
         return '<div class="pattern-slot' + (v ? ' is-filled' : '') + '">' + (v ? (labelMap[v] || v.toUpperCase()) : (i + 1)) + '</div>';
@@ -433,7 +433,7 @@ window.SonicZK = window.SonicZK || {};
     if (cEl) {
       const slots = [0, 1, 2].map(function (i) {
         const v = state.clickerInput[i];
-        const lbl = v === "S" ? "PENDEK" : (v === "L" ? "TAHAN" : String(i + 1));
+        const lbl = v === "S" ? "SHORT" : (v === "L" ? "HOLD" : String(i + 1));
         return '<div class="pattern-slot' + (v ? ' is-filled' : '') + '">' + lbl + '</div>';
       }).join("");
       cEl.innerHTML = slots;
@@ -496,11 +496,11 @@ window.SonicZK = window.SonicZK || {};
     if (rAmt) rAmt.textContent = formatIDR(txAmount);
     if (rTitle) rTitle.textContent = isOk ? sc.receiptTitle : "Authorization Declined Privately";
     if (rSub) {
-      rSub.textContent = isOk ? sc.receiptSub : "Verifikasi lokal atau saldo gagal. Data asli tetap rahasia.";
+      rSub.textContent = isOk ? sc.receiptSub : "Verification failed or funds were insufficient. Your data stays private.";
     }
     if (rZkp) rZkp.textContent = isOk ? "Yes" : "No";
     if (rNull) rNull.textContent = nullifier;
-    if (rVoice) rVoice.textContent = state.perspective === "bystander" ? "Bisu" : "Yes";
+    if (rVoice) rVoice.textContent = state.perspective === "bystander" ? "Muted" : "Yes";
 
     const atmC = document.getElementById("atm-screen-c");
     const atmCEye = document.getElementById("atm-c-eyebrow");
@@ -520,8 +520,8 @@ window.SonicZK = window.SonicZK || {};
     if (atmCSlot) atmCSlot.textContent = isOk ? sc.slotLabel : "SESSION CLOSED";
     if (atmCReady) atmCReady.textContent = isOk ? (sc.payment ? "PAYMENT COMPLETE" : "COLLECTION READY") : "SESSION CLOSED";
     if (state.selectedService === "transfer" && isOk) {
-      rTitle.textContent = "Transfer disetujui";
-      rSub.textContent = "Simulasi transfer selesai.";
+      rTitle.textContent = "Transfer approved";
+      rSub.textContent = "Simulated transfer complete.";
       atmCTitle.textContent = "Verified. Transfer complete.";
       atmCCollect.textContent = "TRANSFER COMPLETE";
       atmCSlot.textContent = "SESSION CLOSED";
@@ -537,7 +537,7 @@ window.SonicZK = window.SonicZK || {};
     if (!constraintBox || !privBox || !pubBox || !metaBadge) return;
 
     if (!state.lastProof) {
-      metaBadge.textContent = "Menunggu Bukti";
+      metaBadge.textContent = "Awaiting proof";
       metaBadge.className = "badge badge-plum";
       constraintBox.innerHTML = [
         ["Auth_Local_Constraint", "SHA256(localAuthToken || salt) == authCommitment"],
@@ -556,14 +556,14 @@ window.SonicZK = window.SonicZK || {};
         auth_method: state.authMethod,
         sensor_type: state.authMethod === "fingerprint" ? state.sensorType : "fallback",
         wallet_balance_idr: state.walletBalance,
-        secret_storage: "Secure Enclave / TEE (lokal)"
+        secret_storage: "Secure Enclave / TEE (local)"
       }, null, 2);
 
       pubBox.textContent = JSON.stringify({
-        status: "Belum dikirim ke ATM/POS",
-        biometric_exposed: "NONE (0 bit)",
-        pin_or_pattern_exposed: "NONE (0 bit)",
-        balance_exposed: "NONE (0 bit)"
+        status: "Not yet sent to the ATM or POS",
+        biometric_exposed: "NONE (0 bits)",
+        pin_or_pattern_exposed: "NONE (0 bits)",
+        balance_exposed: "NONE (0 bits)"
       }, null, 2);
       return;
     }
@@ -598,7 +598,7 @@ window.SonicZK = window.SonicZK || {};
     const eegVal = document.getElementById("eeg-load-value");
     if (eegVal) eegVal.textContent = state.eegLoad + "%";
     if (eegBadge) {
-      eegBadge.textContent = state.eegLoad > 75 ? "Earcon Ringkas" : "Audio Spasial + Suara";
+      eegBadge.textContent = state.eegLoad > 75 ? "Short tones" : "Spatial audio and speech";
       eegBadge.className = "badge " + (state.eegLoad > 75 ? "badge-amber" : "badge-plum");
     }
 
@@ -628,7 +628,7 @@ window.SonicZK = window.SonicZK || {};
     window.SonicZK.RadarView.pulseWaveform();
     window.SonicZK.AudioEngine.playNfcLock(guidance());
     notifyUser(guidance());
-    appendEventLog("NFC", "Handshake selesai: Mobile 03 (Private) & ATM Screen B aktif.", "audio");
+    appendEventLog("NFC", "Connection established. Phone screen 03 and ATM screen B are now in private mode.", "audio");
     renderSpatialMenu();
     renderAdaptiveAuthPanel();
     renderScenarioContext();
@@ -679,7 +679,7 @@ window.SonicZK = window.SonicZK || {};
 
     window.SonicZK.GestureEngine.triggerVisual("double-pinch", "K");
     renderTelemetry();
-    appendEventLog("ZK", "Menyusun bukti zk-SNARK lokal via " + auth.shortLabel + ".", "zk");
+    appendEventLog("ZK", "Generating a local zk-SNARK proof using " + auth.shortLabel + ".", "zk");
 
     await new Promise(function (r) { setTimeout(r, 240); });
     if (session !== state.activeChallenge) return;
@@ -722,19 +722,19 @@ window.SonicZK = window.SonicZK || {};
       state.walletBalance = Math.max(0, state.walletBalance - txAmount);
       window.SonicZK.AudioEngine.playZkVerified();
       window.SonicZK.GestureEngine.pulseHaptics("ALL");
-      appendEventLog("ZK", "VERIFIED (" + proof.provingTimeMs + " ms, 192 B, simulasi).", "zk");
+      appendEventLog("ZK", "VERIFIED (" + proof.provingTimeMs + " ms, 192 B, simulated).", "zk");
     } else {
       const failedNames = proof.constraints.filter(function (c) { return !c.passed; }).map(function (c) { return c.label; });
       const errMsg = failedNames.includes("Auth_Local_Constraint")
-        ? "Verifikasi lokal gagal (" + auth.shortLabel + " tidak cocok)."
-        : "Saldo tidak mencukupi. Nominal saldo asli tetap rahasia.";
+        ? "Local verification failed (" + auth.shortLabel + " did not match)."
+        : "Insufficient funds. Your balance stays private.";
       window.SonicZK.AudioEngine.playErrorBuzz(errMsg);
       appendEventLog("ZK", "REJECTED (" + failedNames.join(", ") + ").", "err");
     }
 
     state.auditLog.unshift({
       id: "TX-" + String(state.auditLog.length + 1).padStart(3, "0"),
-      timestamp: new Date().toLocaleTimeString("id-ID"),
+      timestamp: new Date().toLocaleTimeString("en-US"),
       merchantId: state.activeChallenge.merchant_id,
       authMethod: auth.shortLabel,
       amount: txAmount,
@@ -742,7 +742,7 @@ window.SonicZK = window.SonicZK || {};
       proofSizeBytes: proof.proofSizeBytes,
       provingTimeMs: proof.provingTimeMs,
       status: proof.verified ? "VERIFIED" : "REJECTED",
-      exposed: "0 bit"
+      exposed: "0 bits"
     });
 
     renderReceiptAndDispense();
@@ -751,7 +751,7 @@ window.SonicZK = window.SonicZK || {};
     renderTelemetry();
     renderAuditView();
     setDevices(5, "C");
-    notifyUser(proof.verified ? "Simulasi transaksi disetujui." : "Transaksi ditolak. Saldo tidak berubah.");
+    notifyUser(proof.verified ? "Simulated transaction approved." : "Transaction declined. Your balance is unchanged.");
   }
 
   async function runAutoDemo() {
@@ -777,7 +777,7 @@ window.SonicZK = window.SonicZK || {};
     if (session !== state.activeChallenge) return;
     await submitZkTransaction(getAuthMeta().secretToken);
     if (session !== state.activeChallenge) return;
-    notifyUser("Demo selesai. Periksa hasil di ponsel dan tab Audit ZK.");
+    notifyUser("Demo complete. Check the result on your phone and in the ZK audit tab.");
     state.autoDemoActive = false;
   }
 
@@ -799,8 +799,8 @@ window.SonicZK = window.SonicZK || {};
     renderZkInspector();
     renderTelemetry();
     const notice = document.getElementById("sim-guide-text");
-    if (notice) notice.textContent = "Tekan NFC PAD. " + guidance();
-    appendEventLog("SYS", "Sesi direset ke Screen 01 dan ATM Screen A.", "audio");
+    if (notice) notice.textContent = "Tap the NFC pad. " + guidance();
+    appendEventLog("SYS", "Session reset to phone screen 01 and ATM screen A.", "audio");
   }
 
   /* ----------------------------------------------------------------------
@@ -812,7 +812,7 @@ window.SonicZK = window.SonicZK || {};
     if (!item) return;
     const titleEl = document.getElementById("scene3d-stage-title");
     const capEl = document.getElementById("scene3d-stage-caption");
-    if (titleEl) titleEl.textContent = "Tahap " + item.code + " — " + item.title;
+    if (titleEl) titleEl.textContent = "Stage " + item.code + " — " + item.title;
     if (capEl) capEl.textContent = item.caption;
     document.querySelectorAll("[data-3d-stage]").forEach(function (btn) {
       btn.setAttribute("aria-pressed", String(Number(btn.getAttribute("data-3d-stage")) === stageNum));
@@ -838,7 +838,7 @@ window.SonicZK = window.SonicZK || {};
         window.SonicZK.Scene3D.setStage(s);
         window.SonicZK.Scene3D.setPlaying(true);
         const playBtn = document.getElementById("btn-3d-play");
-        if (playBtn) { playBtn.setAttribute("aria-pressed", "true"); playBtn.textContent = "Jeda Animasi"; }
+        if (playBtn) { playBtn.setAttribute("aria-pressed", "true"); playBtn.textContent = "Pause animation"; }
       });
     });
   }
@@ -865,11 +865,11 @@ window.SonicZK = window.SonicZK || {};
     grid.innerHTML = window.SonicZK.DATA.TUTORIAL_STEPS.map(function (step) {
       return (
         '<article class="tutorial-card">' +
-          '<div class="tutorial-card-head"><span class="tutorial-num">LANGKAH ' + step.num + '</span><h3 class="tutorial-title">' + step.title + '</h3></div>' +
+          '<div class="tutorial-card-head"><span class="tutorial-num">STEP ' + step.num + '</span><h3 class="tutorial-title">' + step.title + '</h3></div>' +
           '<dl class="tutorial-dl">' +
-            '<div><dt>Tujuan</dt><dd>' + step.goal + '</dd></div>' +
-            '<div><dt>Langkah</dt><dd>' + step.action + '</dd></div>' +
-            '<div><dt>Nilai Bukti Proposal</dt><dd>' + step.proof + '</dd></div>' +
+            '<div><dt>Goal</dt><dd>' + step.goal + '</dd></div>' +
+            '<div><dt>Steps</dt><dd>' + step.action + '</dd></div>' +
+            '<div><dt>What this demonstrates</dt><dd>' + step.proof + '</dd></div>' +
           '</dl>' +
           '<button type="button" class="btn btn-sm btn-plum tutorial-cta" data-tutorial-action="' + step.actionKey + '">' + step.ctaLabel + '</button>' +
         '</article>'
@@ -925,7 +925,7 @@ window.SonicZK = window.SonicZK || {};
             '<h3 class="citation-title">' + c.title + '</h3>' +
             '<div style="font-size:0.78rem;color:var(--text-muted)">' + c.authors + '</div>' +
             '<p class="citation-body">' + c.summary + '</p>' +
-            '<a href="' + c.url + '" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;font-weight:700;margin-top:0.2rem">Buka sumber →</a>' +
+            '<a href="' + c.url + '" target="_blank" rel="noopener noreferrer" style="font-size:0.8rem;font-weight:700;margin-top:0.2rem">View source →</a>' +
           '</article>'
         );
       }).join("");
@@ -991,7 +991,7 @@ window.SonicZK = window.SonicZK || {};
       if (state.gestureInput.length >= 3) state.gestureInput = [];
       state.gestureInput.push(token);
       renderAdaptiveAuthPanel();
-      appendEventLog("GESTUR", "Gestur diterima (" + state.gestureInput.length + "/3).", "audio");
+      appendEventLog("GESTURE", "Gesture received (" + state.gestureInput.length + "/3).", "audio");
     } else {
       if (token === "left" || token === "center" || token === "right") selectSpatialDirection(token);
       else if (token === "pinch") confirmSpatialChoice();
@@ -1006,7 +1006,7 @@ window.SonicZK = window.SonicZK || {};
     if (state.clickerInput.length >= 3) state.clickerInput = [];
     state.clickerInput.push(kind);
     renderAdaptiveAuthPanel();
-    appendEventLog("CLICKER", "Ketukan diterima (" + state.clickerInput.length + "/3).", "audio");
+    appendEventLog("CLICKER", "Button press received (" + state.clickerInput.length + "/3).", "audio");
   }
 
   function init() {
@@ -1037,7 +1037,7 @@ window.SonicZK = window.SonicZK || {};
         if (state.isProving) return;
         if (num === 3) return startNfcHandshake();
         if (num === 1 || num === 2) resetSimulation();
-        if (num >= 4 && !state.lastProof) return notifyUser("Selesaikan verifikasi untuk melihat hasil.");
+        if (num >= 4 && !state.lastProof) return notifyUser("Complete verification to see the result.");
         stopSessionTimer();
         if (num === 5) renderReceiptAndDispense();
         setDevices(num, atmMap[num] || state.atmScreen);
@@ -1047,7 +1047,7 @@ window.SonicZK = window.SonicZK || {};
       btn.addEventListener("click", function () {
         const code = btn.getAttribute("data-jump-atm");
         if (state.isProving) return;
-        if (code === "C" && !state.lastProof) return notifyUser("Belum ada hasil verifikasi.");
+        if (code === "C" && !state.lastProof) return notifyUser("No verification result yet.");
         if (code === "A") return resetSimulation();
         if (code === "B") return startNfcHandshake();
         if (code === "C") renderReceiptAndDispense();
@@ -1067,7 +1067,7 @@ window.SonicZK = window.SonicZK || {};
       btnTestAudio.addEventListener("click", function () {
         window.SonicZK.AudioEngine.unlock();
         window.SonicZK.AudioEngine.playSpatialSweep();
-        appendEventLog("AUDIO", "Uji sapuan arah Kiri → Tengah → Kanan.", "audio");
+        appendEventLog("AUDIO", "Testing left, center and right audio cues.", "audio");
       });
     }
     const btnOpenPrefs = document.getElementById("btn-open-prefs");
@@ -1079,7 +1079,7 @@ window.SonicZK = window.SonicZK || {};
         state.gestureInput = [];
         state.clickerInput = [];
         renderPreferencesUI();
-        appendEventLog("PREF", "Metode autentikasi: " + getAuthMeta().shortLabel + ".", "audio");
+        appendEventLog("PREF", "Authentication method · " + getAuthMeta().shortLabel + ".", "audio");
       });
     });
     document.querySelectorAll(".m-dir-btn").forEach(function (btn) {
@@ -1103,7 +1103,7 @@ window.SonicZK = window.SonicZK || {};
       btnSavePrefs.addEventListener("click", function () {
         window.SonicZK.AudioEngine.unlock();
         window.SonicZK.AudioEngine.playPinchClick(0, 620);
-        appendEventLog("PREF", "Preferensi disimpan (" + getAuthMeta().shortLabel + ").", "zk");
+        appendEventLog("PREF", "Preferences saved (" + getAuthMeta().shortLabel + ").", "zk");
         setDevices(1, "A");
       });
     }
@@ -1143,7 +1143,7 @@ window.SonicZK = window.SonicZK || {};
         window.SonicZK.AudioEngine.playFingerprintScan(state.sensorType);
         renderAdaptiveAuthPanel();
         renderZkInspector();
-        appendEventLog("SENSOR", "Mode sensor sidik jari: " + state.sensorType.toUpperCase() + ".", "audio");
+        appendEventLog("SENSOR", "Fingerprint sensor · " + state.sensorType.toUpperCase() + ".", "audio");
       });
     });
     const btnFpOk = document.getElementById("btn-fp-verify");
@@ -1201,7 +1201,7 @@ window.SonicZK = window.SonicZK || {};
         const next = !window.SonicZK.AudioEngine.isEnabled();
         window.SonicZK.AudioEngine.setEnabled(next);
         btnAudio.setAttribute("aria-pressed", String(next));
-        btnAudio.textContent = next ? "Audio 3D: Aktif" : "Audio 3D: Nonaktif";
+        btnAudio.textContent = next ? "3D audio on" : "3D audio off";
         if (next) window.SonicZK.AudioEngine.playSpatialSweep();
       });
     }
@@ -1211,7 +1211,7 @@ window.SonicZK = window.SonicZK || {};
         state.highContrast = !state.highContrast;
         document.documentElement.setAttribute("data-theme", state.highContrast ? "high-contrast" : "");
         btnContrast.setAttribute("aria-pressed", String(state.highContrast));
-        btnContrast.textContent = state.highContrast ? "Kontras Tinggi: Aktif" : "Kontras Tinggi";
+        btnContrast.textContent = state.highContrast ? "High contrast on" : "High contrast";
       });
     }
     document.querySelectorAll("[data-perspective]").forEach(function (btn) {
@@ -1222,7 +1222,7 @@ window.SonicZK = window.SonicZK || {};
       btnEyesFree.addEventListener("click", function () {
         state.eyesFree = !state.eyesFree;
         btnEyesFree.setAttribute("aria-pressed", String(state.eyesFree));
-        btnEyesFree.textContent = state.eyesFree ? "Mode audio: Aktif" : "Mode audio";
+        btnEyesFree.textContent = state.eyesFree ? "Audio mode on" : "Audio mode";
         const simPanel = document.getElementById("panel-simulasi");
         if (simPanel) simPanel.classList.toggle("eyes-free-active", state.eyesFree);
         window.SonicZK.RadarView.setState({ eyesFree: state.eyesFree });
@@ -1244,7 +1244,7 @@ window.SonicZK = window.SonicZK || {};
         if (state.isProving) return;
         state.walletBalance = window.SonicZK.DATA.DEFAULT_WALLET.privateBalance;
         window.SonicZK.ZKProver.resetNullifiers();
-        appendEventLog("WALLET", "Saldo simulasi dipulihkan ke Rp 1.250.000.", "zk");
+        appendEventLog("WALLET", "Simulated balance restored to Rp 1,250,000.", "zk");
         renderTelemetry();
         renderZkInspector();
       });
@@ -1262,7 +1262,7 @@ window.SonicZK = window.SonicZK || {};
         const next = !window.SonicZK.Scene3D.isPlaying();
         window.SonicZK.Scene3D.setPlaying(next);
         btn3dPlay.setAttribute("aria-pressed", String(next));
-        btn3dPlay.textContent = next ? "Jeda Animasi" : "Putar Animasi";
+        btn3dPlay.textContent = next ? "Pause animation" : "Play animation";
       });
     }
     const btn3dSpeed = document.getElementById("btn-3d-speed");
@@ -1271,7 +1271,7 @@ window.SonicZK = window.SonicZK || {};
         ensureScene3D();
         const slow = btn3dSpeed.getAttribute("aria-pressed") !== "true";
         btn3dSpeed.setAttribute("aria-pressed", String(slow));
-        btn3dSpeed.textContent = slow ? "Kecepatan: 0.5×" : "Kecepatan: 1×";
+        btn3dSpeed.textContent = slow ? "Speed 0.5×" : "Speed 1×";
         if (window.SonicZK.Scene3D.setSpeed) window.SonicZK.Scene3D.setSpeed(slow ? 0.5 : 1.0);
       });
     }
@@ -1281,7 +1281,7 @@ window.SonicZK = window.SonicZK || {};
         ensureScene3D();
         const next = btn3dLabels.getAttribute("aria-pressed") !== "true";
         btn3dLabels.setAttribute("aria-pressed", String(next));
-        btn3dLabels.textContent = next ? "Label: Tampil" : "Label: Sembunyi";
+        btn3dLabels.textContent = next ? "Labels on" : "Labels off";
         window.SonicZK.Scene3D.setShowLabels(next);
       });
     }
@@ -1353,7 +1353,7 @@ window.SonicZK = window.SonicZK || {};
     renderTelemetry();
     renderAuditView();
     setDevices(1, "A");
-    appendEventLog("SYS", "Siap: Menu spasial 3 arah & autentikasi adaptif 3 lapis.", "audio");
+    appendEventLog("SYS", "Ready. Three-way spatial menu and adaptive authentication are available.", "audio");
   }
 
   if (document.readyState === "loading") {

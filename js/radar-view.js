@@ -170,14 +170,14 @@ window.SonicZK = window.SonicZK || {};
     ctx.font = "600 10px ui-monospace, Consolas, monospace";
     ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#E4C7D6";
     const statusText = perspective === "bystander"
-      ? "SIMULASI PENGAMAT · PANDUAN DIBISUKAN"
-      : "SPASIAL " + activeDir.toUpperCase() + " · L " + audioProfile[0] + (isPayment ? "%" : "% · C " + audioProfile[1] + "%") + " · R " + audioProfile[2] + "%";
+      ? "BYSTANDER MODE · GUIDANCE MUTED"
+      : "SPATIAL " + activeDir.toUpperCase() + " · L " + audioProfile[0] + (isPayment ? "%" : "% · C " + audioProfile[1] + "%") + " · R " + audioProfile[2] + "%";
     ctx.fillText(statusText, 12, 16);
 
     // Bystander marker bottom right
     ctx.textAlign = "right";
     ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#9F969A";
-    ctx.fillText("PUBLIK 1,0 m · BELUM DIUKUR", width - 12, height - 10);
+    ctx.fillText("1 m · LEAKAGE UNMEASURED", width - 12, height - 10);
 
     rafId = window.requestAnimationFrame(drawFrame);
   }

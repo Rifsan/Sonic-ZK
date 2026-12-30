@@ -206,7 +206,7 @@ window.SonicZK = window.SonicZK || {};
     } else if (mode === "auth") {
       g.fillStyle = "#4E3342";
       g.font = "800 24px Inter, sans-serif";
-      g.fillText("Verify Local", 24, 150);
+      g.fillText("Verify locally", 24, 150);
       g.strokeStyle = "#1F6E53"; g.lineWidth = 6;
       g.beginPath(); g.arc(128, 280, 52, 0, Math.PI * 2); g.stroke();
       g.beginPath(); g.arc(128, 280, 32, 0.2, Math.PI * 1.8); g.stroke();
@@ -394,23 +394,23 @@ window.SonicZK = window.SonicZK || {};
     const ap = anchors.atmPos;
 
     const defs = [
-      { pos: new THREE.Vector3(bp[0] - 0.14, 1.84, bp[2]), title: "ORANG SEBELAH (1,0 m)", sub: "Kebocoran belum diukur", tone: "light" },
-      { pos: new THREE.Vector3(up[0] - 0.50, 1.35, up[2] + 0.25), title: "BONE-CONDUCTION", sub: "Audio spasial privat", tone: "plum" }
+      { pos: new THREE.Vector3(bp[0] - 0.14, 1.84, bp[2]), title: "BYSTANDER (1 m)", sub: "Audio leakage unmeasured", tone: "light" },
+      { pos: new THREE.Vector3(up[0] - 0.50, 1.35, up[2] + 0.25), title: "BONE-CONDUCTION", sub: "Private spatial audio", tone: "plum" }
     ];
 
     if (stage === 1) {
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.08, 2.16, ap[2]), title: "ATM-SMD-04 · SCREEN A", sub: "Siap deteksi NFC", tone: "light" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.08, 2.16, ap[2]), title: "ATM-SMD-04 · SCREEN A", sub: "Ready for NFC", tone: "light" });
     } else if (stage === 2) {
-      defs.push({ pos: new THREE.Vector3(.44, .78, .28), title: "TAP NFC PAD", sub: "Layar ATM terkunci gelap", tone: "dark" });
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN B · PRIVACY", sub: "Input pindah ke perangkat", tone: "dark" });
+      defs.push({ pos: new THREE.Vector3(.44, .78, .28), title: "TAP NFC PAD", sub: "ATM screen dark and locked", tone: "dark" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN B · PRIVACY", sub: "Input moves to your phone", tone: "dark" });
     } else if (stage === 3 || stage === 4) {
       defs.pop();
     } else if (stage === 5) {
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.18, 2.12, 0.0), title: "SIMULASI BUKTI", sub: "Dari ponsel ke terminal", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.18, 2.12, 0.0), title: "SIMULATED PROOF", sub: "Phone to terminal", tone: "emerald" });
     } else if (stage === 6) {
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN C · VERIFIED", sub: "Uang keluar di slot dispenser", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN C · VERIFIED", sub: "Cash ready at the dispenser", tone: "emerald" });
     } else {
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.18, ap[2]), title: "SESI SELESAI", sub: "Bystander tidak melihat PIN", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.18, ap[2]), title: "SESSION COMPLETE", sub: "PIN hidden from bystander", tone: "emerald" });
     }
     setCallouts(defs);
   }
@@ -424,7 +424,7 @@ window.SonicZK = window.SonicZK || {};
       if (!d) return;
       const active = d.dir === activeDir;
       if (mesh.material.map) mesh.material.map.dispose();
-      mesh.material.map = makeMenuCardTexture(d.dirLabel, d.shortTitle || d.title, active ? "Dipilih" : "Audio spasial", active);
+      mesh.material.map = makeMenuCardTexture(d.dirLabel, d.shortTitle || d.title, active ? "Selected" : "Spatial audio", active);
       mesh.material.needsUpdate = true;
       mesh.scale.setScalar(active ? 1.12 : 0.96);
     });
@@ -663,7 +663,7 @@ window.SonicZK = window.SonicZK || {};
     }).catch(function (err) {
       console.error(err);
       if (loadingEl) {
-        loadingEl.textContent = "Gagal memuat model 3D (" + (err && err.message ? err.message : "unknown") + "). Buka lewat http://localhost.";
+        loadingEl.textContent = "Could not load the 3D model (" + (err && err.message ? err.message : "unknown") + "). Open the site via http://localhost.";
       }
     });
   }
@@ -1151,12 +1151,12 @@ window.SonicZK = window.SonicZK || {};
       g.fillRect(0, out.height - barH, out.width, barH);
       g.fillStyle = "#F7F3EE";
       g.font = "700 " + Math.round(barH * 0.38) + "px ui-monospace, Consolas, monospace";
-      const caption = mission === null ? "Peragaan ATM · Tahap " + stage + " / " + TOTAL_STAGES
+      const caption = mission === null ? "ATM demo · Stage " + stage + " / " + TOTAL_STAGES
         : document.getElementById("mission-title").textContent + " · " + document.getElementById("mission-step").textContent;
       g.fillText("SONIC-ZK · " + caption, 22, out.height - barH * 0.36, out.width - 44);
 
       const link = document.createElement("a");
-      link.download = "sonic-zk-demo-3d-tahap-0" + stage + ".png";
+      link.download = "sonic-zk-demo-3d-stage-0" + stage + ".png";
       link.href = out.toDataURL("image/png");
       document.body.appendChild(link);
       link.click();

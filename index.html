@@ -1,10 +1,10 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="en">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="SONIC-ZK (Early Concept): simulasi menu spasial 3 arah asimetris, autentikasi adaptif 3 lapis, bukti Zero-Knowledge, dan visualisasi WebGL 3D." />
-  <title>SONIC-ZK — Simulasi pembayaran aksesibel</title>
+  <meta name="description" content="Explore the SONIC-ZK concept with a three-way spatial menu, three adaptive authentication methods, a simulated zero-knowledge proof and an interactive 3D WebGL demo." />
+  <title>SONIC-ZK — Accessible payment simulator</title>
   <link rel="icon" href="data:," />
 
   <link rel="stylesheet" href="css/tokens.css" />
@@ -32,7 +32,7 @@
   <script type="module" src="js/scene3d.js"></script>
 </head>
 <body>
-  <a href="#main-content" class="skip-link">Lewati ke konten utama</a>
+  <a href="#main-content" class="skip-link">Skip to main content</a>
   <div id="aria-announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
 
   <div class="app-shell">
@@ -46,22 +46,22 @@
           </div>
           <div class="brand-text">
             <span class="brand-title">SONIC-ZK <span class="badge badge-plum" style="font-size:0.62rem;padding:0.1rem 0.42rem">EARLY CONCEPT</span></span>
-            <span class="brand-sub">Konsep awal · Pembayaran nirlayar</span>
+            <span class="brand-sub">Early concept · Screen-free payments</span>
           </div>
         </div>
 
-        <nav class="nav-tabs" role="tablist" aria-label="Menu utama aplikasi SONIC-ZK">
-          <button type="button" class="nav-tab" role="tab" id="tab-simulasi" data-tab="simulasi" aria-selected="true" aria-controls="panel-simulasi">Simulasi</button>
-          <button type="button" class="nav-tab" role="tab" id="tab-demo3d" data-tab="demo3d" aria-selected="false" aria-controls="panel-demo3d">Simulasi 3D</button>
+        <nav class="nav-tabs" role="tablist" aria-label="SONIC-ZK main navigation">
+          <button type="button" class="nav-tab" role="tab" id="tab-simulasi" data-tab="simulasi" aria-selected="true" aria-controls="panel-simulasi">Simulator</button>
+          <button type="button" class="nav-tab" role="tab" id="tab-demo3d" data-tab="demo3d" aria-selected="false" aria-controls="panel-demo3d">3D simulator</button>
           <button type="button" class="nav-tab" role="tab" id="tab-tutorial" data-tab="tutorial" aria-selected="false" aria-controls="panel-tutorial">Tutorial</button>
-          <button type="button" class="nav-tab" role="tab" id="tab-arsitektur" data-tab="arsitektur" aria-selected="false" aria-controls="panel-arsitektur">Arsitektur</button>
-          <button type="button" class="nav-tab" role="tab" id="tab-riset" data-tab="riset" aria-selected="false" aria-controls="panel-riset">Riset</button>
-          <button type="button" class="nav-tab" role="tab" id="tab-audit" data-tab="audit" aria-selected="false" aria-controls="panel-audit">Audit ZK</button>
+          <button type="button" class="nav-tab" role="tab" id="tab-arsitektur" data-tab="arsitektur" aria-selected="false" aria-controls="panel-arsitektur">Architecture</button>
+          <button type="button" class="nav-tab" role="tab" id="tab-riset" data-tab="riset" aria-selected="false" aria-controls="panel-riset">Research</button>
+          <button type="button" class="nav-tab" role="tab" id="tab-audit" data-tab="audit" aria-selected="false" aria-controls="panel-audit">ZK audit</button>
         </nav>
 
         <div class="topbar-actions">
-          <button type="button" class="btn btn-sm btn-toggle" id="btn-toggle-audio" aria-pressed="true">Audio 3D: Aktif</button>
-          <button type="button" class="btn btn-sm btn-toggle" id="btn-toggle-contrast" aria-pressed="false">Kontras Tinggi</button>
+          <button type="button" class="btn btn-sm btn-toggle" id="btn-toggle-audio" aria-pressed="true">3D audio on</button>
+          <button type="button" class="btn btn-sm btn-toggle" id="btn-toggle-contrast" aria-pressed="false">High contrast</button>
         </div>
       </div>
     </header>
@@ -74,68 +74,68 @@
       <section id="panel-simulasi" class="tab-panel is-active" role="tabpanel" aria-labelledby="tab-simulasi">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Early Concept · Simulasi Alur Transaksi</div>
-            <h1 class="view-title">Simulasi SONIC-ZK</h1>
+            <div class="view-eyebrow"><span class="status-dot"></span> Early concept · Transaction walkthrough</div>
+            <h1 class="view-title">SONIC-ZK simulator</h1>
             <p class="view-lead">
-              Tempel ponsel, dengarkan rincian, lalu pilih dan verifikasi di perangkat pribadi. Gunakan tiga arah di ATM atau <strong>Batal dan Bayar</strong> di kasir. Semua transaksi dan sensor di sini disimulasikan.
+              Tap your phone, listen to the details, then choose and verify on your own device. Use three directions at the ATM or choose between <strong>Cancel and Pay</strong> at checkout. All transactions and sensors are simulated.
             </p>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
-            <button type="button" class="btn btn-sm btn-toggle" id="btn-eyes-free" aria-pressed="false">Mode audio</button>
-            <button type="button" class="btn btn-sm" id="btn-sim-reset">Reset Sesi</button>
+            <button type="button" class="btn btn-sm btn-toggle" id="btn-eyes-free" aria-pressed="false">Audio mode</button>
+            <button type="button" class="btn btn-sm" id="btn-sim-reset">Reset session</button>
           </div>
         </div>
 
         <div class="sim-toolbar">
           <div class="card" style="padding:0.9rem">
             <label class="control-label" for="scenario-select">
-              <span>1. Skenario Transaksi</span>
-              <span class="badge badge-plum" id="private-wallet-balance">Rp 1.250.000</span>
+              <span>1. Transaction scenario</span>
+              <span class="badge badge-plum" id="private-wallet-balance">Rp 1,250,000</span>
             </label>
             <select id="scenario-select" class="select-input"></select>
             <div class="helper-hint">
-              <span>Saldo dompet privat lokal</span>
-              <button type="button" class="btn btn-sm" id="btn-restore-balance" style="padding:0.18rem 0.48rem">Pulihkan Saldo</button>
+              <span>Private wallet balance on this device</span>
+              <button type="button" class="btn btn-sm" id="btn-restore-balance" style="padding:0.18rem 0.48rem">Restore balance</button>
             </div>
           </div>
           <div class="card" style="padding:0.9rem">
-            <div class="control-label"><span>2. Sudut Pandang Audio</span></div>
+            <div class="control-label"><span>2. Listening perspective</span></div>
             <div class="segmented" role="group">
-              <button type="button" class="segmented-btn" data-perspective="user" aria-pressed="true">Pengguna Netra<br><span style="font-weight:400;opacity:0.85">Bone-Conduction</span></button>
-              <button type="button" class="segmented-btn bystander" data-perspective="bystander" aria-pressed="false">Orang Sebelah (1 m)<br><span style="font-weight:400;opacity:0.85">Panduan bisu</span></button>
+              <button type="button" class="segmented-btn" data-perspective="user" aria-pressed="true">Blind user<br><span style="font-weight:400;opacity:0.85">Bone-Conduction</span></button>
+              <button type="button" class="segmented-btn bystander" data-perspective="bystander" aria-pressed="false">Bystander (1 m)<br><span style="font-weight:400;opacity:0.85">Guidance muted</span></button>
             </div>
           </div>
           <div class="card" style="padding:0.9rem">
-            <label class="control-label" for="eeg-load-slider"><span>3. Beban kognitif simulasi</span><span class="badge badge-plum" id="eeg-mode-badge">Audio Spasial + Suara</span></label>
+            <label class="control-label" for="eeg-load-slider"><span>3. Simulated cognitive load</span><span class="badge badge-plum" id="eeg-mode-badge">Spatial audio and speech</span></label>
             <input type="range" id="eeg-load-slider" class="range-input" min="0" max="100" value="32" />
-            <div class="helper-hint"><span>Indeks beban: <strong class="mono" id="eeg-load-value">32%</strong></span><span>Di atas 75%: earcon ringkas</span></div>
+            <div class="helper-hint"><span>Load <strong class="mono" id="eeg-load-value">32%</strong></span><span>Above 75%, short tones replace speech</span></div>
           </div>
         </div>
 
-        <div class="sim-guide-strip" role="region" aria-label="Panduan singkat simulasi">
-          <p id="sim-guide-text">Tekan NFC PAD, dengarkan detail transaksi, lalu pilih arah.</p>
+        <div class="sim-guide-strip" role="region" aria-label="Quick guide">
+          <p id="sim-guide-text">Tap the NFC pad, listen to the transaction details, then choose a direction.</p>
           <div class="sim-guide-actions">
-            <button type="button" class="btn btn-sm btn-plum" id="btn-auto-demo">Demo Otomatis</button>
-            <button type="button" class="btn btn-sm" data-goto-tab="demo3d" id="jump-practice">Main 3D</button>
-            <button type="button" class="btn btn-sm" data-goto-tab="tutorial">Panduan</button>
+            <button type="button" class="btn btn-sm btn-plum" id="btn-auto-demo">Auto demo</button>
+            <button type="button" class="btn btn-sm" data-goto-tab="demo3d" id="jump-practice">Play in 3D</button>
+            <button type="button" class="btn btn-sm" data-goto-tab="tutorial">Tutorial</button>
           </div>
         </div>
 
         <div class="bystander-badge-bar" role="status">
-          <span>MODE ORANG SEBELAH (1 m):</span>
-          <span>Panduan dibisukan untuk simulasi. Kebocoran suara perangkat belum diukur.</span>
+          <span>BYSTANDER MODE (1 m)</span>
+          <span>This simulation mutes the guidance. Audio leakage from the device has yet to be measured.</span>
         </div>
         <div class="eyes-free-banner" role="status">
-          <span>MODE AUDIO AKTIF:</span>
-          <span>Label opsi pada radar disamarkan. Gunakan tombol Panah Kiri / Bawah / Kanan dan Spasi.</span>
+          <span>AUDIO MODE ON</span>
+          <span>Radar labels are hidden. Use the Left, Down and Right arrow keys, then press Space.</span>
         </div>
 
         <!-- Paired Smartphone + ATM Terminal Stage -->
         <div class="dual-device-stage">
           <div class="device-column phone-column">
             <div class="device-column-bar">
-              <span class="device-column-label">Aplikasi Ponsel</span>
-              <div class="screen-pills" role="group" aria-label="Pilih layar smartphone">
+              <span class="device-column-label">Mobile app</span>
+              <div class="screen-pills" role="group" aria-label="Select a phone screen">
                 <button type="button" class="screen-pill" data-jump-mobile="1" aria-pressed="true">01</button>
                 <button type="button" class="screen-pill" data-jump-mobile="2" aria-pressed="false">02</button>
                 <button type="button" class="screen-pill" data-jump-mobile="3" aria-pressed="false">03</button>
@@ -157,7 +157,7 @@
                   <div class="m-status-row"><span class="m-status-left">Bone-Conduction Eyewear</span><span class="m-status-val">85%</span></div>
                   <div class="m-status-row"><span class="m-status-left">Pocket Clicker</span><span class="m-status-val">Active</span></div>
                 </div>
-                <button type="button" class="nfc-pad-box" id="btn-mobile-nfc-pad" aria-label="Tap NFC untuk memulai sesi privat">
+                <button type="button" class="nfc-pad-box" id="btn-mobile-nfc-pad" aria-label="Tap the NFC pad to start a private session">
                   <div class="bracket-frame">
                     <span class="br-bl"></span><span class="br-br"></span>
                     <svg width="56" height="56" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
@@ -185,9 +185,9 @@
                   <span class="m-topbar-tag">PREFERENCES</span>
                 </div>
                 <h2 class="m-title m-title-md">Accessibility<br>&amp; Security</h2>
-                <p class="m-lead">Pilih metode verifikasi pengganti PIN sesuai dukungan perangkat.</p>
+                <p class="m-lead">Choose a verification method your device supports in place of a PIN.</p>
                 <div class="m-section-label">AUTHENTICATION</div>
-                <div class="m-auth-list" role="radiogroup" aria-label="Pilih metode autentikasi">
+                <div class="m-auth-list" role="radiogroup" aria-label="Choose an authentication method">
                   <button type="button" class="m-auth-row" role="radio" data-auth="fingerprint" aria-checked="true">
                     <span class="m-auth-left"><span class="m-checkbox"></span><span>Phone Fingerprint</span></span><span class="m-check-mark">&#10003;</span>
                   </button>
@@ -199,7 +199,7 @@
                   </button>
                 </div>
                 <div class="m-section-label">SPATIAL AUDIO DIRECTION</div>
-                <div class="m-dir-seg" role="group" aria-label="Pilih arah audio spasial">
+                <div class="m-dir-seg" role="group" aria-label="Choose a spatial audio direction">
                   <button type="button" class="m-dir-btn" data-dir="left" aria-pressed="true">Left</button>
                   <button type="button" class="m-dir-btn" data-dir="center" aria-pressed="false">Center</button>
                   <button type="button" class="m-dir-btn" data-dir="right" aria-pressed="false">Right</button>
@@ -226,25 +226,25 @@
                   <span class="m-topbar-tag">PRIVATE SESSION</span>
                 </div>
                 <div class="m-session-pill"><span id="session-timer-text">00:00 • ENCRYPTED</span></div>
-                <h2 class="m-title m-title-md">Sesi audio privat</h2>
-                <p class="m-lead" id="phone-guide">Gunakan panah untuk memilih dan Spasi untuk konfirmasi.</p>
+                <h2 class="m-title m-title-md">Private audio session</h2>
+                <p class="m-lead" id="phone-guide">Use the arrow keys to choose and Space to confirm.</p>
                 <div class="m-wave-stage">
                   <canvas id="session-waveform-canvas" class="session-waveform-canvas"></canvas>
                   <div class="m-wave-caption"><span>AUDIO SIGNAL</span><span style="color:#E06B58">LIVE</span></div>
                 </div>
-                <div class="phone-directions" id="phone-directions" role="group" aria-label="Pilihan privat"></div>
+                <div class="phone-directions" id="phone-directions" role="group" aria-label="Private selection"></div>
                 <div class="phone-bill" id="phone-bill"></div>
                 <div class="m-private-action-box">
                   <div style="display:flex;justify-content:space-between;font-family:var(--font-mono);font-size:0.64rem;color:var(--text-privacy-secondary)">
                     <span>LOCAL AUTH METHOD</span><span id="m03-auth-badge">PHONE FINGERPRINT</span>
                   </div>
                   <button type="button" class="m-private-btn" id="btn-m03-authorize">
-                    <span>Verifikasi Sidik Jari HP</span><span>&#8594;</span>
+                    <span>Verify with phone fingerprint</span><span>&#8594;</span>
                   </button>
                 </div>
                 <div class="m-spacer"></div>
                 <button type="button" class="m-cta m-cta-cancel" id="btn-m03-cancel">
-                  <span>Batalkan transaksi</span><span>&#10005;</span>
+                  <span>Cancel transaction</span><span>&#10005;</span>
                 </button>
               </div>
 
@@ -256,7 +256,7 @@
                 </div>
                 <div class="m-eyebrow">STEP 02 / 03 — ZKP HANDSHAKE</div>
                 <h2 class="m-title m-title-md">Confirming<br>ownership<br>privately</h2>
-                <p class="m-lead">Perangkat membuktikan otorisasi tanpa mengirim sidik jari atau pola Anda.</p>
+                <p class="m-lead">Your device proves authorization without sending your fingerprint or gesture pattern.</p>
                 <div class="m-section-label">VERIFICATION CHECKLIST</div>
                 <div class="m-zk-list">
                   <div class="m-zk-row is-pass" id="m04-row-1"><span class="m-zk-icon">&#10003;</span><div><div class="m-zk-title">Local match</div><div class="m-zk-sub">Authentication confirmed on this device</div></div></div>
@@ -280,7 +280,7 @@
                   <div style="font-family:var(--font-mono);font-size:0.7rem;font-weight:700;letter-spacing:0.06em" id="receipt-status-badge">&#10003; AUTHORIZED</div>
                 </div>
                 <div class="m-receipt-body">
-                  <div class="m-receipt-amount" id="receipt-amount">Rp 300.000</div>
+                  <div class="m-receipt-amount" id="receipt-amount">Rp 300,000</div>
                   <div style="font-size:0.9rem;font-weight:700" id="receipt-title">Cash Withdrawal Authorized</div>
                   <div style="font-size:0.78rem;color:var(--text-secondary);margin-top:0.2rem" id="receipt-sub">Collect your cash from the ATM slot.</div>
                   <div class="m-section-label" style="margin-top:1.75rem">TRANSACTION RECORD</div>
@@ -299,11 +299,11 @@
           <!-- Public ATM Terminal (Screens A, B, C) -->
           <div class="device-column">
             <div class="device-column-bar">
-              <span class="device-column-label">Terminal ATM / POS Publik</span>
-              <div class="screen-pills" role="group" aria-label="Pilih layar terminal">
+              <span class="device-column-label">Public ATM / POS terminal</span>
+              <div class="screen-pills" role="group" aria-label="Select a terminal screen">
                 <button type="button" class="screen-pill" data-jump-atm="A" aria-pressed="true">Screen A · Idle</button>
                 <button type="button" class="screen-pill" data-jump-atm="B" aria-pressed="false">Screen B · Privacy</button>
-                <button type="button" class="screen-pill" data-jump-atm="C" aria-pressed="false">Screen C · Hasil</button>
+                <button type="button" class="screen-pill" data-jump-atm="C" aria-pressed="false">Screen C · Result</button>
               </div>
             </div>
             <div class="atm-shell">
@@ -319,7 +319,7 @@
                     <p class="atm-sub">Hold your phone near the NFC pad. Continue using the private audio instructions on your device.</p>
                     <div class="atm-tap-line">&#8594; TAP AT THE NFC PAD</div>
                   </div>
-                  <button type="button" class="atm-nfc-card" id="btn-atm-nfc-pad" aria-label="Tap smartphone pada NFC Pad 01">
+                  <button type="button" class="atm-nfc-card" id="btn-atm-nfc-pad" aria-label="Tap your phone on NFC Pad 01">
                     <div class="atm-nfc-card-top"><span>NFC PAD</span><span>01</span></div>
                     <div class="atm-nfc-card-center">
                       <div class="bracket-frame" style="width:146px;height:120px">
@@ -375,9 +375,9 @@
               </div>
             </div>
             <div class="atm-context-strip">
-              <div class="mini-stat"><div class="mini-stat-k">Terminal Aktif</div><div class="mini-stat-v" id="ctx-merchant">ATM-SMD-04</div></div>
-              <div class="mini-stat"><div class="mini-stat-k">Nominal Transaksi</div><div class="mini-stat-v" id="ctx-amount">Rp 300.000</div></div>
-              <div class="mini-stat"><div class="mini-stat-k">Saldo Privat (HP)</div><div class="mini-stat-v" id="ctx-balance" style="color:var(--accent-emerald)">Rp 1.250.000</div></div>
+              <div class="mini-stat"><div class="mini-stat-k">Active terminal</div><div class="mini-stat-v" id="ctx-merchant">ATM-SMD-04</div></div>
+              <div class="mini-stat"><div class="mini-stat-k">Transaction amount</div><div class="mini-stat-v" id="ctx-amount">Rp 300,000</div></div>
+              <div class="mini-stat"><div class="mini-stat-k">Private balance (phone)</div><div class="mini-stat-v" id="ctx-balance" style="color:var(--accent-emerald)">Rp 1,250,000</div></div>
             </div>
           </div>
         </div>
@@ -385,10 +385,10 @@
         <!-- Technical Workbench -->
         <div class="workbench-header">
           <div>
-            <div class="view-eyebrow">Panel Pengujian Interaktif</div>
-            <h2 class="card-title" style="font-size:1.2rem">Menu spasial dan verifikasi lokal</h2>
+            <div class="view-eyebrow">Interactive test panel</div>
+            <h2 class="card-title" style="font-size:1.2rem">Spatial menu and local verification</h2>
           </div>
-          <span class="badge badge-emerald">Simulasi di browser</span>
+          <span class="badge badge-emerald">Browser simulation</span>
         </div>
 
         <div class="workbench-grid">
@@ -396,38 +396,38 @@
           <div class="card card-elevated">
             <div class="card-header">
               <div>
-                <h3 class="card-title" id="radar-title">Radar menu spasial</h3>
-                <p class="card-subtitle" id="spatial-phase-label">Tahap 1/2: Pilih Layanan (Kiri / Tengah / Kanan)</p>
+                <h3 class="card-title" id="radar-title">Spatial menu radar</h3>
+                <p class="card-subtitle" id="spatial-phase-label">Step 1 of 2 · Choose a service (Left / Center / Right)</p>
               </div>
               <span class="badge badge-plum">Asymmetric Panning</span>
             </div>
             <div class="canvas-frame">
-              <canvas id="radar-canvas" class="radar-canvas" aria-label="Radar audio dan getaran asimetris"></canvas>
+              <canvas id="radar-canvas" class="radar-canvas" aria-label="Spatial audio and vibration radar"></canvas>
             </div>
-            <div class="spatial-menu-grid" id="spatial-menu-grid" role="group" aria-label="Pilihan menu spasial"></div>
+            <div class="spatial-menu-grid" id="spatial-menu-grid" role="group" aria-label="Spatial menu options"></div>
             <div style="display:flex;gap:0.45rem;margin-top:0.65rem;flex-wrap:wrap">
-              <button type="button" class="btn btn-sm btn-plum" id="btn-spatial-confirm">Pilih / Lanjutkan Arah Aktif</button>
-              <button type="button" class="btn btn-sm" id="btn-spatial-back" style="display:none">Kembali ke Layanan</button>
+              <button type="button" class="btn btn-sm btn-plum" id="btn-spatial-confirm">Confirm selection and continue</button>
+              <button type="button" class="btn btn-sm" id="btn-spatial-back" style="display:none">Back to services</button>
             </div>
 
             <div class="remote-panel">
-              <p class="card-subtitle">Tombol saku · Tiga titik taktil</p>
-              <div class="remote-keys" role="group" aria-label="Tombol saku Bluetooth simulasi">
-                <button type="button" data-remote="left">Kiri</button>
-                <button type="button" data-remote="center">Tengah</button>
-                <button type="button" data-remote="right">Kanan</button>
-                <button type="button" id="remote-confirm">Konfirmasi</button>
+              <p class="card-subtitle">Pocket clicker · Three tactile buttons</p>
+              <div class="remote-keys" role="group" aria-label="Simulated Bluetooth pocket clicker">
+                <button type="button" data-remote="left">Left</button>
+                <button type="button" data-remote="center">Center</button>
+                <button type="button" data-remote="right">Right</button>
+                <button type="button" id="remote-confirm">Confirm</button>
               </div>
             </div>
-            <div class="intensity-meters" aria-label="Meter intensitas audio dan getaran asimetris">
+            <div class="intensity-meters" aria-label="Directional audio and vibration levels">
               <div class="meter-card">
-                <div class="meter-title">Audio spasial</div>
+                <div class="meter-title">Spatial audio</div>
                 <div class="meter-row"><span>L</span><div class="meter-track"><div class="meter-fill" id="meter-audio-L" style="width:100%"></div></div><span id="meter-audio-pct-L">100%</span></div>
                 <div class="meter-row"><span>C</span><div class="meter-track"><div class="meter-fill" id="meter-audio-C" style="width:28%"></div></div><span id="meter-audio-pct-C">28%</span></div>
                 <div class="meter-row"><span>R</span><div class="meter-track"><div class="meter-fill" id="meter-audio-R" style="width:15%"></div></div><span id="meter-audio-pct-R">15%</span></div>
               </div>
               <div class="meter-card">
-                <div class="meter-title">Getaran simulasi</div>
+                <div class="meter-title">Simulated vibration</div>
                 <div class="meter-row"><span>L</span><div class="meter-track"><div class="meter-fill is-haptic" id="meter-haptic-L" style="width:100%"></div></div><span id="meter-haptic-pct-L">100%</span></div>
                 <div class="meter-row"><span>C</span><div class="meter-track"><div class="meter-fill is-haptic" id="meter-haptic-C" style="width:22%"></div></div><span id="meter-haptic-pct-C">22%</span></div>
                 <div class="meter-row"><span>R</span><div class="meter-track"><div class="meter-fill is-haptic" id="meter-haptic-R" style="width:15%"></div></div><span id="meter-haptic-pct-R">15%</span></div>
@@ -439,94 +439,94 @@
           <div class="card card-elevated">
             <div class="card-header">
               <div>
-                <h3 class="card-title">Verifikasi lokal</h3>
-                <p class="card-subtitle" id="active-auth-desc">Ganti metode kapan saja di Layar 02 ponsel.</p>
+                <h3 class="card-title">Local verification</h3>
+                <p class="card-subtitle" id="active-auth-desc">Change methods anytime on phone screen 02.</p>
               </div>
-              <span class="badge badge-violet" id="active-auth-method-badge">Sidik Jari HP</span>
+              <span class="badge badge-violet" id="active-auth-method-badge">Phone fingerprint</span>
             </div>
 
             <!-- Pane 1: Phone Fingerprint (Capacitive / Ultrasonic) -->
             <div class="auth-pane is-active" data-auth-pane="fingerprint">
-              <div class="control-label"><span>Pilih Prinsip Sensor Biometrik</span></div>
+              <div class="control-label"><span>Choose a fingerprint sensor type</span></div>
               <div class="segmented" role="group">
-                <button type="button" class="segmented-btn" data-sensor-type="capacitive" aria-pressed="true">Kapasitif (Listrik Statis)</button>
-                <button type="button" class="segmented-btn" data-sensor-type="ultrasonic" aria-pressed="false">Ultrasonik (Gelombang Getaran)</button>
+                <button type="button" class="segmented-btn" data-sensor-type="capacitive" aria-pressed="true">Capacitive (static charge)</button>
+                <button type="button" class="segmented-btn" data-sensor-type="ultrasonic" aria-pressed="false">Ultrasonic (sound waves)</button>
               </div>
               <button type="button" class="fp-pad" id="btn-fp-verify">
                 <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
                   <path d="M12 11a1 1 0 0 1 1 1c0 2.5-.5 4.8-1.4 7"/><path d="M8.5 14a5 5 0 0 1 .4-5.4 4.5 4.5 0 0 1 6.8-.2"/>
                   <path d="M5.5 12a6.8 6.8 0 0 1 13 0c0 3-.6 5.6-1.6 7.5"/><path d="M16 13c0 2-.4 4.2-1 6"/>
                 </svg>
-                <span>Sentuh Sensor Sidik Jari HP (Kirim Bukti ZK)</span>
+                <span>Touch the fingerprint sensor to send the ZK proof</span>
               </button>
               <div style="display:flex;gap:0.45rem;margin-top:0.55rem;flex-wrap:wrap">
-                <button type="button" class="btn btn-sm btn-danger" id="btn-fp-fail">Uji Sidik Jari Gagal</button>
+                <button type="button" class="btn btn-sm btn-danger" id="btn-fp-fail">Test a failed fingerprint match</button>
               </div>
             </div>
 
             <!-- Pane 2: Secret Gesture Pattern (3 lightweight gestures) -->
             <div class="auth-pane" data-auth-pane="gesture">
-              <div class="control-label"><span>Pola Rahasia 3 Gestur (Target: Kiri &#8594; Pinch &#8594; Kanan)</span></div>
+              <div class="control-label"><span>Secret gesture pattern (Left &#8594; Pinch &#8594; Right)</span></div>
               <div class="pattern-slots" id="gesture-pattern-slots"></div>
               <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:0.4rem">
-                <button type="button" class="btn btn-sm" data-pattern-step="left">Kiri</button>
+                <button type="button" class="btn btn-sm" data-pattern-step="left">Left</button>
                 <button type="button" class="btn btn-sm btn-plum" data-pattern-step="pinch">Pinch</button>
-                <button type="button" class="btn btn-sm" data-pattern-step="right">Kanan</button>
+                <button type="button" class="btn btn-sm" data-pattern-step="right">Right</button>
               </div>
               <div style="display:flex;gap:0.4rem;margin-top:0.55rem;flex-wrap:wrap">
-                <button type="button" class="btn btn-sm btn-emerald" id="btn-pattern-submit">Kirim Pola</button>
-                <button type="button" class="btn btn-sm" id="btn-pattern-auto">Isi Pola Benar</button>
-                <button type="button" class="btn btn-sm" id="btn-pattern-reset">Ulangi</button>
+                <button type="button" class="btn btn-sm btn-emerald" id="btn-pattern-submit">Submit pattern</button>
+                <button type="button" class="btn btn-sm" id="btn-pattern-auto">Fill in correct pattern</button>
+                <button type="button" class="btn btn-sm" id="btn-pattern-reset">Retry</button>
               </div>
             </div>
 
             <!-- Pane 3: Pocket Clicker Sequence (Short-Short-Long) -->
             <div class="auth-pane" data-auth-pane="clicker">
-              <div class="control-label"><span>Urutan Tombol Saku Rahasia (Target: Pendek &#8594; Pendek &#8594; Tahan)</span></div>
+              <div class="control-label"><span>Secret clicker sequence (Short &#8594; Short &#8594; Hold)</span></div>
               <div class="pattern-slots" id="clicker-sequence-slots"></div>
               <div style="display:grid;grid-template-columns:repeat(2,1fr);gap:0.45rem">
-                <button type="button" class="btn btn-sm btn-plum" data-clicker-btn="S">Klik Pendek (S)</button>
-                <button type="button" class="btn btn-sm" data-clicker-btn="L">Klik Tahan (L)</button>
+                <button type="button" class="btn btn-sm btn-plum" data-clicker-btn="S">Short press (S)</button>
+                <button type="button" class="btn btn-sm" data-clicker-btn="L">Long press (L)</button>
               </div>
               <div style="display:flex;gap:0.4rem;margin-top:0.55rem;flex-wrap:wrap">
-                <button type="button" class="btn btn-sm btn-emerald" id="btn-clicker-submit">Kirim Urutan</button>
-                <button type="button" class="btn btn-sm" id="btn-clicker-auto">Isi Urutan Benar</button>
-                <button type="button" class="btn btn-sm" id="btn-clicker-reset">Ulangi</button>
+                <button type="button" class="btn btn-sm btn-emerald" id="btn-clicker-submit">Submit sequence</button>
+                <button type="button" class="btn btn-sm" id="btn-clicker-auto">Fill in correct sequence</button>
+                <button type="button" class="btn btn-sm" id="btn-clicker-reset">Retry</button>
               </div>
             </div>
 
             <!-- Compact Hand-Landmark Visual & Haptics -->
             <div class="canvas-frame" style="margin-top:0.85rem">
-              <canvas id="gesture-canvas" class="gesture-canvas" aria-label="Visual pelacakan tangan ringan Edge-AI"></canvas>
+              <canvas id="gesture-canvas" class="gesture-canvas" aria-label="On-device hand tracking"></canvas>
             </div>
             <div class="telemetry-row">
-              <div class="telemetry-box"><div class="telemetry-k">Contoh keyakinan</div><div class="telemetry-v" id="tel-confidence" style="color:var(--accent-emerald)">97.4%</div></div>
-              <div class="telemetry-box"><div class="telemetry-k">Beban Kamera</div><div class="telemetry-v" id="tel-latency" style="color:var(--accent-plum)">0 ms (TEE)</div></div>
-              <div class="telemetry-box"><div class="telemetry-k">Aksi Terakhir</div><div class="telemetry-v" id="tel-gesture" style="font-size:0.74rem">Idle</div></div>
+              <div class="telemetry-box"><div class="telemetry-k">Sample confidence</div><div class="telemetry-v" id="tel-confidence" style="color:var(--accent-emerald)">97.4%</div></div>
+              <div class="telemetry-box"><div class="telemetry-k">Camera load</div><div class="telemetry-v" id="tel-latency" style="color:var(--accent-plum)">0 ms (TEE)</div></div>
+              <div class="telemetry-box"><div class="telemetry-k">Last action</div><div class="telemetry-v" id="tel-gesture" style="font-size:0.74rem">Idle</div></div>
             </div>
             <div class="haptic-array">
-              <div class="haptic-node" id="haptic-left"><div class="haptic-node-label">Kiri (L)</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
-              <div class="haptic-node" id="haptic-center"><div class="haptic-node-label">Tengah (C)</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
-              <div class="haptic-node" id="haptic-right"><div class="haptic-node-label">Kanan (R)</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
-              <div class="haptic-node" id="haptic-confirm"><div class="haptic-node-label">Konfirm</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
+              <div class="haptic-node" id="haptic-left"><div class="haptic-node-label">Left (L)</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
+              <div class="haptic-node" id="haptic-center"><div class="haptic-node-label">Center (C)</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
+              <div class="haptic-node" id="haptic-right"><div class="haptic-node-label">Right (R)</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
+              <div class="haptic-node" id="haptic-confirm"><div class="haptic-node-label">Confirm</div><div class="haptic-bar"><div class="haptic-bar-fill"></div></div></div>
             </div>
-            <ul class="event-log" id="sim-event-log" aria-label="Log simulasi SONIC-ZK" style="margin-top:0.75rem"></ul>
+            <ul class="event-log" id="sim-event-log" aria-label="SONIC-ZK activity log" style="margin-top:0.75rem"></ul>
           </div>
         </div>
 
         <div class="sim-bottom-grid">
           <div class="card">
             <div class="card-header">
-              <div><h3 class="card-title">Simulasi bukti otorisasi</h3><p class="card-subtitle">Tiga pemeriksaan lokal memperagakan konsep ZK. Ukuran 192 byte hanya ilustrasi.</p></div>
-              <span class="badge badge-plum" id="zk-meta-badge">Menunggu Bukti</span>
+              <div><h3 class="card-title">Authorization proof simulation</h3><p class="card-subtitle">Three local checks illustrate zero-knowledge proofs. The 192-byte size is an example.</p></div>
+              <span class="badge badge-plum" id="zk-meta-badge">Awaiting proof</span>
             </div>
             <div class="constraint-list" id="zk-constraints-list"></div>
           </div>
           <div class="card">
-            <div class="card-header"><div><h3 class="card-title">Data ponsel dan terminal</h3><p class="card-subtitle">Bandingkan isi dompet fiktif dengan data yang disiapkan untuk terminal.</p></div></div>
+            <div class="card-header"><div><h3 class="card-title">Phone and terminal data</h3><p class="card-subtitle">Compare the simulated wallet contents with the data prepared for the terminal.</p></div></div>
             <div class="payload-compare">
-              <div><div class="payload-pane-title" style="color:var(--accent-plum)">Private Witness (Perangkat)</div><pre class="code-block" id="zk-private-payload"></pre></div>
-              <div><div class="payload-pane-title" style="color:var(--accent-emerald)">Payload publik (ATM atau kasir)</div><pre class="code-block" id="zk-public-payload"></pre></div>
+              <div><div class="payload-pane-title" style="color:var(--accent-plum)">Private witness (device)</div><pre class="code-block" id="zk-private-payload"></pre></div>
+              <div><div class="payload-pane-title" style="color:var(--accent-emerald)">Public payload (ATM or checkout)</div><pre class="code-block" id="zk-public-payload"></pre></div>
             </div>
           </div>
         </div>
@@ -538,57 +538,57 @@
       <section id="panel-demo3d" class="tab-panel" role="tabpanel" aria-labelledby="tab-demo3d">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Latihan aksesibilitas · 3D</div>
-            <h1 class="view-title">Transaksi mandiri</h1>
-            <p class="view-lead">Pandu pengguna tunanetra ke terminal dan periksa transaksi dengan petunjuk suara. Gunakan headphone untuk mendengar arah. Semua nominal dalam latihan bersifat fiktif.</p>
+            <div class="view-eyebrow"><span class="status-dot"></span> Accessibility practice · 3D</div>
+            <h1 class="view-title">Independent transactions</h1>
+            <p class="view-lead">Guide a blind user to the terminal and check the transaction using audio cues. Wear headphones to hear the direction of each cue. All amounts are fictional.</p>
           </div>
-          <button type="button" class="btn btn-sm" id="btn-3d-export">Simpan gambar</button>
+          <button type="button" class="btn btn-sm" id="btn-3d-export">Save image</button>
         </div>
 
         <div class="scene3d-shell" id="scene-shell">
-          <div class="playbar" role="group" aria-label="Pilih peragaan atau misi">
-            <button class="btn" type="button" id="watch-demo" aria-pressed="true">Peragaan ATM</button>
-            <span class="playbar-label">Main 3D</span>
+          <div class="playbar" role="group" aria-label="Choose a demo or a mission">
+            <button class="btn" type="button" id="watch-demo" aria-pressed="true">ATM demo</button>
+            <span class="playbar-label">Play in 3D</span>
             <button class="btn" type="button" data-mission="0" aria-pressed="false">01 · ATM</button>
-            <button class="btn" type="button" data-mission="1" aria-pressed="false">02 · Kafe</button>
-            <button class="btn" type="button" data-mission="2" aria-pressed="false">03 · Minimarket</button>
-            <span id="mission-count">0 / 3 misi</span>
+            <button class="btn" type="button" data-mission="1" aria-pressed="false">02 · Café</button>
+            <button class="btn" type="button" data-mission="2" aria-pressed="false">03 · Grocery store</button>
+            <span id="mission-count">0 / 3 missions</span>
           </div>
           <div class="scene3d-toolbar">
-            <div class="scene3d-cam-group" role="group" aria-label="Preset sudut kamera 3D">
-              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="iso" aria-pressed="true">Isometrik</button>
-              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="detail" aria-pressed="false">Detail alat</button>
+            <div class="scene3d-cam-group" role="group" aria-label="3D camera views">
+              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="iso" aria-pressed="true">Isometric</button>
+              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="detail" aria-pressed="false">Device detail</button>
               <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="headset" aria-pressed="false">Headset</button>
-              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="side" aria-pressed="false">Tampak Samping</button>
-              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="user" aria-pressed="false">Sudut Pengguna</button>
-              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="bystander" aria-pressed="false">Orang Sebelah</button>
+              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="side" aria-pressed="false">Side view</button>
+              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="user" aria-pressed="false">User view</button>
+              <button type="button" class="btn btn-sm btn-toggle" data-3d-cam="bystander" aria-pressed="false">Bystander</button>
             </div>
             <div class="scene3d-cam-group">
-              <button type="button" class="btn btn-sm" id="btn-3d-zoom-in" aria-label="Perbesar">+</button>
-              <button type="button" class="btn btn-sm" id="btn-3d-zoom-out" aria-label="Perkecil">&#8722;</button>
-              <button type="button" class="btn btn-sm btn-toggle" id="btn-3d-labels" aria-pressed="true">Label: Tampil</button>
-              <button type="button" class="btn btn-sm btn-toggle" id="btn-3d-speed" aria-pressed="false">Kecepatan: 1&#215;</button>
-              <button type="button" class="btn btn-sm btn-plum" id="btn-3d-play" aria-pressed="true">Jeda Animasi</button>
+              <button type="button" class="btn btn-sm" id="btn-3d-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="btn btn-sm" id="btn-3d-zoom-out" aria-label="Zoom out">&#8722;</button>
+              <button type="button" class="btn btn-sm btn-toggle" id="btn-3d-labels" aria-pressed="true">Labels on</button>
+              <button type="button" class="btn btn-sm btn-toggle" id="btn-3d-speed" aria-pressed="false">Speed 1&#215;</button>
+              <button type="button" class="btn btn-sm btn-plum" id="btn-3d-play" aria-pressed="true">Pause animation</button>
             </div>
           </div>
 
           <div class="practice-layout">
           <div class="scene3d-canvas-wrap">
-            <div class="scene3d-loading" id="scene3d-loading">Memuat model 3D WebGL (humanoid Tripo &amp; ATM)...</div>
-            <canvas id="scene3d-canvas" class="scene3d-canvas" aria-label="Animasi 3D WebGL penggunaan SONIC-ZK"></canvas>
+            <div class="scene3d-loading" id="scene3d-loading">Loading 3D models for WebGL (Tripo character and ATM)…</div>
+            <canvas id="scene3d-canvas" class="scene3d-canvas" aria-label="3D WebGL animation of a SONIC-ZK transaction"></canvas>
           </div>
-          <aside class="practice" id="practice" aria-label="Kontrol permainan" hidden>
-            <div class="practice-top"><span id="mission-step"></span><button type="button" id="game-reset">Mulai ulang</button></div>
+          <aside class="practice" id="practice" aria-label="Game controls" hidden>
+            <div class="practice-top"><span id="mission-step"></span><button type="button" id="game-reset">Restart</button></div>
             <h2 id="mission-title"></h2>
             <p id="mission-goal"></p>
             <div id="mission-hint" role="status" aria-atomic="true"></div>
-            <div id="mission-options" role="group" aria-label="Arah gerakan atau pilihan"></div>
+            <div id="mission-options" role="group" aria-label="Movement or selection direction"></div>
             <button type="button" id="mission-action"></button>
             <div class="practice-tools">
-              <button type="button" id="game-repeat">Ulangi suara</button>
-              <button type="button" id="game-cancel">Batal</button>
+              <button type="button" id="game-repeat">Replay audio</button>
+              <button type="button" id="game-cancel">Cancel</button>
             </div>
-            <p class="key-guide">Panah atau WASD untuk bergerak dan memilih. Spasi untuk aksi, R untuk mengulang suara, Esc untuk batal.</p>
+            <p class="key-guide">Use the arrow keys or WASD to move and choose. Press Space to act, R to replay audio and Esc to cancel.</p>
           </aside>
           </div>
           <div class="scene3d-progress" aria-hidden="true"><div class="scene3d-progress-fill" id="scene3d-progress-fill"></div></div>
@@ -597,10 +597,10 @@
 
           <div class="scene3d-caption-bar">
             <div>
-              <h2 class="scene3d-caption-title" id="scene3d-stage-title">Tahap 01 — Siap Tap NFC</h2>
-              <p class="scene3d-caption-text" id="scene3d-stage-caption">Memuat deskripsi...</p>
+              <h2 class="scene3d-caption-title" id="scene3d-stage-title">Stage 01 — Ready for NFC</h2>
+              <p class="scene3d-caption-text" id="scene3d-stage-caption">Loading description…</p>
             </div>
-            <button type="button" class="btn btn-sm" data-goto-tab="simulasi">Buka Simulasi</button>
+            <button type="button" class="btn btn-sm" data-goto-tab="simulasi">Open simulator</button>
           </div>
         </div>
       </section>
@@ -611,40 +611,40 @@
       <section id="panel-tutorial" class="tab-panel" role="tabpanel" aria-labelledby="tab-tutorial">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Panduan Pengujian Proposal</div>
-            <h1 class="view-title">Tutorial Simulasi SONIC-ZK</h1>
-            <p class="view-lead">Pelajari cara menempelkan ponsel, mendengar rincian, memilih, memverifikasi, dan menerima hasil. Klik tombol tiap kartu untuk langsung mencoba kondisi tersebut.</p>
+            <div class="view-eyebrow"><span class="status-dot"></span> Prototype testing guide</div>
+            <h1 class="view-title">SONIC-ZK tutorial</h1>
+            <p class="view-lead">Learn how to tap your phone, listen to the details, choose, verify and receive a result. Use the button on each card to try that step.</p>
           </div>
           <div style="display:flex;gap:0.45rem;flex-wrap:wrap">
-            <button type="button" class="btn btn-sm btn-plum" data-goto-tab="simulasi">Mulai Simulasi</button>
-            <button type="button" class="btn btn-sm" data-goto-tab="demo3d" id="jump-practice">Main 3D</button>
+            <button type="button" class="btn btn-sm btn-plum" data-goto-tab="simulasi">Start simulation</button>
+            <button type="button" class="btn btn-sm" data-goto-tab="demo3d" id="jump-practice">Play in 3D</button>
           </div>
         </div>
         <div class="tutorial-grid" id="tutorial-steps-grid"></div>
         <div class="research-split">
           <div class="card">
-            <div class="card-header"><div><h2 class="card-title">Kontrol Keyboard</h2><p class="card-subtitle">Berlaku saat tab Simulasi aktif.</p></div></div>
+            <div class="card-header"><div><h2 class="card-title">Keyboard controls</h2><p class="card-subtitle">Available on the Simulator tab.</p></div></div>
             <div class="table-wrap">
               <table class="data-table" style="min-width:340px">
-                <thead><tr><th>Tombol</th><th>Fungsi</th><th>Umpan Balik</th></tr></thead>
+                <thead><tr><th>Key</th><th>Action</th><th>Feedback</th></tr></thead>
                 <tbody>
-                  <tr><td class="mono"><strong>Panah Kiri</strong></td><td>Pilih arah Kiri</td><td>Audio &amp; getaran kiri 100%</td></tr>
-                  <tr><td class="mono"><strong>Panah Bawah / Atas</strong></td><td>Pilih tengah (ATM)</td><td>Audio &amp; getaran tengah 100%</td></tr>
-                  <tr><td class="mono"><strong>Panah Kanan</strong></td><td>Pilih arah Kanan</td><td>Audio &amp; getaran kanan 100%</td></tr>
-                  <tr><td class="mono"><strong>Spasi</strong></td><td>Konfirmasi opsi aktif</td><td>Lanjut ke nominal / cek saldo</td></tr>
-                  <tr><td class="mono"><strong>Enter</strong></td><td>Verifikasi lokal &amp; kirim ZK</td><td>Ikuti petunjuk sesi</td></tr>
+                  <tr><td class="mono"><strong>Left arrow</strong></td><td>Select left</td><td>Left audio and vibration at 100%</td></tr>
+                  <tr><td class="mono"><strong>Down / Up arrow</strong></td><td>Select center (ATM)</td><td>Center audio and vibration at 100%</td></tr>
+                  <tr><td class="mono"><strong>Right arrow</strong></td><td>Select right</td><td>Right audio and vibration at 100%</td></tr>
+                  <tr><td class="mono"><strong>Space</strong></td><td>Confirm the selected option</td><td>Choose an amount or check your balance</td></tr>
+                  <tr><td class="mono"><strong>Enter</strong></td><td>Verify locally and send the ZK proof</td><td>Follow the session prompts</td></tr>
                 </tbody>
               </table>
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><div><h2 class="card-title">Daftar Bukti Proposal Essai</h2></div></div>
+            <div class="card-header"><div><h2 class="card-title">Evidence checklist for the proposal</h2></div></div>
             <ul class="spec-list">
-              <li class="spec-item"><span class="spec-key">1. Demo 3D Tahap 03</span><span class="spec-val">PNG menu spasial 3 arah + humanoid GLB</span></li>
-              <li class="spec-item"><span class="spec-key">2. Demo 3D Tahap 05</span><span class="spec-val">PNG transmisi bukti 192 B ke ATM</span></li>
-              <li class="spec-item"><span class="spec-key">3. Meter L/C/R Asimetris</span><span class="spec-val">Bukti audio &amp; getaran dominan per sisi</span></li>
-              <li class="spec-item"><span class="spec-key">4. Uji Saldo Kurang</span><span class="spec-val">FAIL privat (saldo tidak dikirim)</span></li>
-              <li class="spec-item"><span class="spec-key">5. Audit JSON</span><span class="spec-val">Ekspor dari tab Audit ZK</span></li>
+              <li class="spec-item"><span class="spec-key">1. 3D demo, stage 03</span><span class="spec-val">PNG of the three-way spatial menu and 3D character</span></li>
+              <li class="spec-item"><span class="spec-key">2. 3D demo, stage 05</span><span class="spec-val">PNG showing a simulated 192-byte proof sent to the ATM</span></li>
+              <li class="spec-item"><span class="spec-key">3. Left, center and right meters</span><span class="spec-val">Audio and vibration levels for each direction</span></li>
+              <li class="spec-item"><span class="spec-key">4. Insufficient funds test</span><span class="spec-val">Private rejection with no balance sent</span></li>
+              <li class="spec-item"><span class="spec-key">5. Audit JSON</span><span class="spec-val">Export from the ZK audit tab</span></li>
             </ul>
           </div>
         </div>
@@ -656,33 +656,33 @@
       <section id="panel-arsitektur" class="tab-panel" role="tabpanel" aria-labelledby="tab-arsitektur">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Arsitektur Split-Compute 4 Lapis</div>
-            <h1 class="view-title">Arsitektur Sistem SONIC-ZK</h1>
-            <p class="view-lead">Kacamata membacakan menu. Kamera atau tombol saku Bluetooth menyampaikan pilihan ke ponsel. Terminal menerima bukti simulasi. Integrasi bank, keamanan, dan aksesibilitas masih perlu diuji bersama pengguna tunanetra.</p>
+            <div class="view-eyebrow"><span class="status-dot"></span> Four-layer split computing architecture</div>
+            <h1 class="view-title">SONIC-ZK system architecture</h1>
+            <p class="view-lead">The glasses read the menu aloud. The camera or Bluetooth pocket clicker relays the selection to the phone. The terminal receives a simulated proof. Bank integration, security and accessibility still need testing with blind users.</p>
           </div>
-          <button type="button" class="btn btn-primary" data-goto-tab="simulasi">Buka Simulasi</button>
+          <button type="button" class="btn btn-primary" data-goto-tab="simulasi">Open simulator</button>
         </div>
 
         <div class="hero-metrics">
-          <div class="metric-card"><span class="metric-label">Dampak Global (WHO)</span><span class="metric-value">2,2 Miliar</span><span class="metric-note">Jiwa dengan gangguan penglihatan</span></div>
-          <div class="metric-card"><span class="metric-label">Beban Kamera Utama</span><span class="metric-value" style="color:var(--accent-emerald)">0%</span><span class="metric-note">Saat memakai Sidik Jari HP (TEE)</span></div>
-          <div class="metric-card"><span class="metric-label">Kebocoran Audio Publik</span><span class="metric-value" style="color:var(--accent-emerald)">Belum diukur</span><span class="metric-note">Suara masih mungkin terdengar</span></div>
-          <div class="metric-card"><span class="metric-label">Ukuran bukti simulasi</span><span class="metric-value" style="color:var(--accent-terracotta)">192 Byte</span><span class="metric-note">Asumsi desain, belum diuji</span></div>
+          <div class="metric-card"><span class="metric-label">Global impact (WHO)</span><span class="metric-value">2.2 billion</span><span class="metric-note">People with vision impairment</span></div>
+          <div class="metric-card"><span class="metric-label">Primary camera load</span><span class="metric-value" style="color:var(--accent-emerald)">0%</span><span class="metric-note">When using phone fingerprint verification (TEE)</span></div>
+          <div class="metric-card"><span class="metric-label">Audio leakage in public</span><span class="metric-value" style="color:var(--accent-emerald)">Not yet measured</span><span class="metric-note">Others may still hear the audio</span></div>
+          <div class="metric-card"><span class="metric-label">Simulated proof size</span><span class="metric-value" style="color:var(--accent-terracotta)">192 bytes</span><span class="metric-note">Untested design assumption</span></div>
         </div>
 
         <div class="arch-workspace">
           <div class="card card-elevated">
             <div class="card-header">
-              <div><h2 class="card-title">Diagram Sistem &amp; Galeri Desain</h2><p class="card-subtitle">Klik modul diagram atau pilih tab pratinjau desain.</p></div>
+              <div><h2 class="card-title">System diagram and design gallery</h2><p class="card-subtitle">Select a diagram module or a design preview tab.</p></div>
               <div class="segmented" style="width:auto;flex-wrap:wrap">
                 <button type="button" class="segmented-btn" data-arch-view="blueprint" aria-pressed="true">Diagram</button>
-                <button type="button" class="segmented-btn" data-arch-view="gestur" aria-pressed="false">Gestur</button>
-                <button type="button" class="segmented-btn" data-arch-view="sistem" aria-pressed="false">Otorisasi</button>
-                <button type="button" class="segmented-btn" data-arch-view="remote" aria-pressed="false">Tombol saku</button>
+                <button type="button" class="segmented-btn" data-arch-view="gestur" aria-pressed="false">Gestures</button>
+                <button type="button" class="segmented-btn" data-arch-view="sistem" aria-pressed="false">Authorization</button>
+                <button type="button" class="segmented-btn" data-arch-view="remote" aria-pressed="false">Pocket clicker</button>
                 <button type="button" class="segmented-btn" data-arch-view="figma-mobile" aria-pressed="false">Figma Mobile</button>
                 <button type="button" class="segmented-btn" data-arch-view="figma-atm" aria-pressed="false">Figma ATM</button>
-                <button type="button" class="segmented-btn" data-arch-view="concept" aria-pressed="false">Konsep</button>
-                <button type="button" class="segmented-btn" data-arch-view="sketch" aria-pressed="false">Sketsa</button>
+                <button type="button" class="segmented-btn" data-arch-view="concept" aria-pressed="false">Concept</button>
+                <button type="button" class="segmented-btn" data-arch-view="sketch" aria-pressed="false">Sketch</button>
               </div>
             </div>
             <div class="arch-stage-wrap">
@@ -694,13 +694,13 @@
                     <marker id="arrowTerra" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M 0 0 L 10 5 L 0 10 z" fill="#A83E2B"/></marker>
                   </defs>
                   <rect x="16" y="18" width="664" height="354" rx="10" fill="#F7F3EE" stroke="#D2C7BC" stroke-dasharray="6 6"/>
-                  <text x="34" y="42" fill="#4E3342" font-size="11" font-weight="700" font-family="ui-monospace, monospace">ZONA PRIVAT PENGGUNA (OFFLINE · 0 BIT BOCOR)</text>
+                  <text x="34" y="42" fill="#4E3342" font-size="11" font-weight="700" font-family="ui-monospace, monospace">PRIVATE USER ZONE (OFFLINE · 0 BITS EXPOSED)</text>
                   <rect x="698" y="18" width="206" height="354" rx="10" fill="#F1E8ED" stroke="#CAB8C2" stroke-dasharray="6 6"/>
-                  <text x="716" y="42" fill="#4E3342" font-size="11" font-weight="700" font-family="ui-monospace, monospace">ZONA PUBLIK</text>
+                  <text x="716" y="42" fill="#4E3342" font-size="11" font-weight="700" font-family="ui-monospace, monospace">PUBLIC ZONE</text>
                   <path d="M 218 175 L 258 175" stroke="#4E3342" stroke-width="2.5" marker-end="url(#arrowPlum)"/>
                   <path d="M 438 175 L 478 175" stroke="#1F6E53" stroke-width="2.5" marker-end="url(#arrowEmerald)"/>
                   <path d="M 348 255 C 348 318, 128 318, 128 255" fill="none" stroke="#4E3342" stroke-width="2" stroke-dasharray="5 6" marker-end="url(#arrowPlum)" class="arch-packet-slow"/>
-                  <text x="238" y="330" text-anchor="middle" fill="#4E3342" font-size="10" font-weight="700" font-family="ui-monospace, monospace">Audio &amp; Getaran Asimetris (Kiri / Tengah / Kanan)</text>
+                  <text x="238" y="330" text-anchor="middle" fill="#4E3342" font-size="10" font-weight="700" font-family="ui-monospace, monospace">Directional audio and vibration (Left / Center / Right)</text>
                   <path d="M 658 158 L 716 158" stroke="#1F6E53" stroke-width="2.8" marker-end="url(#arrowEmerald)"/>
                   <text x="688" y="142" text-anchor="middle" fill="#1F6E53" font-size="9" font-weight="700" font-family="ui-monospace, monospace">192B ZK</text>
                   <path d="M 716 205 L 658 205" stroke="#A83E2B" stroke-width="2" stroke-dasharray="4 5" marker-end="url(#arrowTerra)"/>
@@ -710,46 +710,46 @@
                     <text x="52" y="122" fill="#4E3342" font-size="10" font-weight="700" font-family="ui-monospace, monospace">LAYER 01</text>
                     <text x="52" y="145" fill="#1F181B" font-size="14" font-weight="800">Wearable</text>
                     <text x="52" y="164" fill="#685D62" font-size="11.5">Bone-Conduction</text>
-                    <text x="52" y="192" fill="#685D62" font-size="10.5">ATM 3 arah · Kasir 2 arah</text>
-                    <text x="52" y="210" fill="#685D62" font-size="10.5">Getaran Asimetris</text>
+                    <text x="52" y="192" fill="#685D62" font-size="10.5">3 ATM options · 2 at checkout</text>
+                    <text x="52" y="210" fill="#685D62" font-size="10.5">Directional vibration</text>
                     <text x="52" y="228" fill="#685D62" font-size="10.5">Pocket Clicker BLE</text>
                   </g>
                   <g class="arch-node" data-layer="edge-ai" tabindex="0" role="button">
                     <rect class="arch-node-box" x="258" y="96" width="180" height="158" rx="8" fill="#FFFFFF" stroke="#967486" stroke-width="2"/>
                     <text x="274" y="122" fill="#6B4C5E" font-size="10" font-weight="700" font-family="ui-monospace, monospace">LAYER 02</text>
-                    <text x="274" y="145" fill="#1F181B" font-size="14" font-weight="800">Auth 3 Lapis</text>
+                    <text x="274" y="145" fill="#1F181B" font-size="14" font-weight="800">3 auth methods</text>
                     <text x="274" y="164" fill="#685D62" font-size="11.5">Smartphone TEE</text>
-                    <text x="274" y="192" fill="#685D62" font-size="10.5">1. Sidik Jari HP</text>
-                    <text x="274" y="210" fill="#685D62" font-size="10.5">2. Pola 3 Gestur</text>
-                    <text x="274" y="228" fill="#685D62" font-size="10.5">3. Tombol Saku</text>
+                    <text x="274" y="192" fill="#685D62" font-size="10.5">1. Phone fingerprint</text>
+                    <text x="274" y="210" fill="#685D62" font-size="10.5">2. Gesture pattern</text>
+                    <text x="274" y="228" fill="#685D62" font-size="10.5">3. Pocket clicker</text>
                   </g>
                   <g class="arch-node" data-layer="zk-wallet" tabindex="0" role="button">
                     <rect class="arch-node-box" x="478" y="96" width="180" height="158" rx="8" fill="#FFFFFF" stroke="#1F6E53" stroke-width="2"/>
                     <text x="494" y="122" fill="#1F6E53" font-size="10" font-weight="700" font-family="ui-monospace, monospace">LAYER 03</text>
                     <text x="494" y="145" fill="#1F181B" font-size="14" font-weight="800">ZK Prover</text>
-                    <text x="494" y="164" fill="#685D62" font-size="11.5">Dompet Lokal</text>
-                    <text x="494" y="192" fill="#685D62" font-size="10.5">Bukti 192 Byte</text>
-                    <text x="494" y="210" fill="#685D62" font-size="10.5">Nullifier Anti-Replay</text>
-                    <text x="494" y="228" fill="#685D62" font-size="10.5">Tanpa data biometrik</text>
+                    <text x="494" y="164" fill="#685D62" font-size="11.5">Local wallet</text>
+                    <text x="494" y="192" fill="#685D62" font-size="10.5">192-byte proof</text>
+                    <text x="494" y="210" fill="#685D62" font-size="10.5">Replay protection</text>
+                    <text x="494" y="228" fill="#685D62" font-size="10.5">No biometric data</text>
                   </g>
                   <g class="arch-node" data-layer="pos-verifier" tabindex="0" role="button">
                     <rect class="arch-node-box" x="716" y="96" width="172" height="158" rx="8" fill="#121112" stroke="#4E3342" stroke-width="2"/>
                     <text x="732" y="122" fill="#E4C7D6" font-size="10" font-weight="700" font-family="ui-monospace, monospace">LAYER 04</text>
                     <text x="732" y="145" fill="#F3EEF0" font-size="14" font-weight="800">ATM / POS</text>
-                    <text x="732" y="164" fill="#9F969A" font-size="11.5">Tanpa Scanner KTP</text>
+                    <text x="732" y="164" fill="#9F969A" font-size="11.5">No ID card reader</text>
                     <text x="732" y="192" fill="#B8ACB2" font-size="10.5">A: Ready to Tap</text>
                     <text x="732" y="210" fill="#B8ACB2" font-size="10.5">B: Privacy Mode</text>
-                    <text x="732" y="228" fill="#B8ACB2" font-size="10.5">C: Hasil transaksi</text>
+                    <text x="732" y="228" fill="#B8ACB2" font-size="10.5">C · Transaction result</text>
                   </g>
                 </svg>
               </div>
-              <div class="arch-view-pane" data-pane="gestur"><div class="reference-media-frame"><img class="sonic-diagram" src="assets/sonic-gestur.png" alt="Gambar 1 SONIC, Gestur. Penjelasan di bawah." /><p class="reference-caption">Kamera pada kacamata mengarah ke tangan. Kiri memilih Rp 100.000, tengah Rp 300.000, kanan Rp 500.000. Ponsel memulai sesi NFC.</p></div></div>
-              <div class="arch-view-pane" data-pane="sistem"><div class="reference-media-frame"><img class="sonic-diagram" src="assets/sonic-sistem.png" alt="Gambar 2 SONIC, Otorisasi. Penjelasan di bawah." /><p class="reference-caption">Kacamata dan tombol saku terhubung ke dompet ponsel. Terminal mengirim nominal, kode pedagang dan tantangan. Bukti dan penanda sekali pakai diteruskan untuk otorisasi. Jalur bank masih berupa rancangan.</p></div></div>
-              <div class="arch-view-pane" data-pane="remote"><div class="reference-media-frame"><img class="sonic-diagram" src="assets/sonic-remote.png" alt="Gambar 3 SONIC, Tombol saku. Penjelasan di bawah." /><p class="reference-caption">Tiga titik taktil untuk kiri, tengah, dan kanan mengirim pilihan ke ponsel melalui Bluetooth. Menu dibacakan melalui konduksi tulang.</p></div></div>
-              <div class="arch-view-pane" data-pane="figma-mobile"><div class="reference-media-frame"><img src="assets/figma-mobile-flow.png" alt="Figma Mobile Companion" /><p class="reference-caption">Desain Figma Mobile Companion (01–05).</p></div></div>
-              <div class="arch-view-pane" data-pane="figma-atm"><div class="reference-media-frame"><img src="assets/figma-atm-screens.png" alt="Figma ATM Terminal" /><p class="reference-caption">Desain Figma ATM Terminal (Screen A / B / C).</p></div></div>
-              <div class="arch-view-pane" data-pane="concept"><div class="reference-media-frame"><img src="assets/sonic-zk-concept.jpg" alt="Konsep SONIC-ZK" /><p class="reference-caption">Ilustrasi konsep penggunaan SONIC-ZK.</p></div></div>
-              <div class="arch-view-pane" data-pane="sketch"><div class="reference-media-frame"><img src="assets/sonic-zk-sketch.png" alt="Sketsa awal SONIC-ZK" /><p class="reference-caption">Sketsa awal alur sensorik.</p></div></div>
+              <div class="arch-view-pane" data-pane="gestur"><div class="reference-media-frame"><img class="sonic-diagram" src="assets/sonic-gestures-en.svg" alt="SONIC figure 1. Gesture controls. Description below." /><p class="reference-caption">The glasses camera faces the hand. Left selects Rp 100,000, center Rp 300,000 and right Rp 500,000. The phone starts the NFC session.</p></div></div>
+              <div class="arch-view-pane" data-pane="sistem"><div class="reference-media-frame"><img class="sonic-diagram" src="assets/sonic-authorization-en.svg" alt="SONIC figure 2. Authorization. Description below." /><p class="reference-caption">The glasses and pocket clicker connect to the phone wallet. The terminal sends the amount, merchant ID and a challenge. The phone returns a proof and a single-use identifier for authorization. The bank connection is still a proposal.</p></div></div>
+              <div class="arch-view-pane" data-pane="remote"><div class="reference-media-frame"><img class="sonic-diagram" src="assets/sonic-clicker-en.svg" alt="SONIC figure 3. Pocket clicker. Description below." /><p class="reference-caption">Three tactile buttons send left, center and right selections to the phone over Bluetooth. Bone conduction delivers the spoken menu.</p></div></div>
+              <div class="arch-view-pane" data-pane="figma-mobile"><div class="reference-media-frame"><img src="assets/figma-mobile-flow.png" alt="Figma Mobile Companion" /><p class="reference-caption">Mobile companion screens 01–05 in Figma.</p></div></div>
+              <div class="arch-view-pane" data-pane="figma-atm"><div class="reference-media-frame"><img src="assets/figma-atm-screens.png" alt="Figma ATM Terminal" /><p class="reference-caption">ATM terminal screens A, B and C in Figma.</p></div></div>
+              <div class="arch-view-pane" data-pane="concept"><div class="reference-media-frame"><img src="assets/sonic-zk-concept.jpg" alt="SONIC-ZK concept" /><p class="reference-caption">Illustration of a SONIC-ZK transaction.</p></div></div>
+              <div class="arch-view-pane" data-pane="sketch"><div class="reference-media-frame"><img src="assets/sonic-zk-sketch.png" alt="Early SONIC-ZK sketch" /><p class="reference-caption">Early sketch of the sensory feedback flow.</p></div></div>
             </div>
           </div>
           <aside class="card card-elevated" aria-live="polite"><div id="arch-inspector-body"></div></aside>
@@ -757,11 +757,11 @@
 
         <div id="arch-layer-cards" class="layer-cards-grid"></div>
         <section class="card" style="margin-top:1.25rem">
-          <h2 class="card-title">Apa yang masih perlu diuji?</h2>
+          <h2 class="card-title">What still needs testing?</h2>
           <ul class="spec-list">
-            <li class="spec-item"><span class="spec-key">Audio dan gestur</span><span class="spec-val">Ukur kebocoran suara dan ketepatan pilihan bersama pengguna tunanetra dan low vision. Pengamat mungkin mengenali gerak yang diulang.</span></li>
-            <li class="spec-item"><span class="spec-key">Kamera terhalang</span><span class="spec-val">Coba tombol saku tanpa kamera. Dalam rancangan, ponsel hanya meneruskan hasil otorisasi. Bantuan aksesibilitas terminal tetap diperlukan.</span></li>
-            <li class="spec-item"><span class="spec-key">Otorisasi</span><span class="spec-val">Uji kredensial perangkat, terminal palsu, batas transaksi, dan pemakaian ulang bukti sebelum integrasi dengan bank.</span></li>
+            <li class="spec-item"><span class="spec-key">Audio and gestures</span><span class="spec-val">Measure audio leakage and selection accuracy with blind and low-vision users. Bystanders may recognize repeated movements.</span></li>
+            <li class="spec-item"><span class="spec-key">Obstructed camera</span><span class="spec-val">Try the pocket clicker without the camera. In the proposed design, the phone forwards only the authorization result. The terminal still needs accessibility support.</span></li>
+            <li class="spec-item"><span class="spec-key">Authorization</span><span class="spec-val">Test device credentials, fake terminals, transaction limits and proof reuse before connecting to a bank.</span></li>
           </ul>
         </section>
 
@@ -769,14 +769,14 @@
         <div class="card" style="margin-top:1.25rem">
           <div class="card-header">
             <div>
-              <h2 class="card-title">Analisis Sensor Sidik Jari: Listrik Statis (Kapasitif) vs Getaran (Ultrasonik)</h2>
-              <p class="card-subtitle">Alasan teknis mengapa biometrik bawaan smartphone lebih aman dibanding scanner publik bergaya e-KTP.</p>
+              <h2 class="card-title">Fingerprint sensors compared · Capacitive and ultrasonic</h2>
+              <p class="card-subtitle">Why the design favors a phone’s built-in biometric sensor over a public fingerprint reader like those used for electronic ID cards.</p>
             </div>
             <span class="badge badge-plum">Biometric Physics</span>
           </div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Jenis Sensor</th><th>Prinsip Kerja</th><th>Kondisi Jari Basah</th><th>Ketahanan Spoofing</th><th>Kesesuaian</th></tr></thead>
+              <thead><tr><th>Sensor type</th><th>How it works</th><th>Wet fingers</th><th>Spoof resistance</th><th>Best use</th></tr></thead>
               <tbody id="sensor-comparison-tbody"></tbody>
             </table>
           </div>
@@ -789,42 +789,42 @@
       <section id="panel-riset" class="tab-panel" role="tabpanel" aria-labelledby="tab-riset">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Tinjauan Pustaka</div>
-            <h1 class="view-title">Riset, Gap &amp; Sumber Utama</h1>
-            <p class="view-lead">Analisis dilema aksesibilitas vs privasi, perbandingan terhadap scanner biometrik publik, dan substitusi sensorik non-invasif.</p>
+            <div class="view-eyebrow"><span class="status-dot"></span> Literature review</div>
+            <h1 class="view-title">Research, gaps and key sources</h1>
+            <p class="view-lead">Explore the trade-offs between accessibility and privacy, public biometric readers and noninvasive sensory substitution.</p>
           </div>
         </div>
         <div class="card" style="margin-bottom:1.25rem">
-          <div class="card-header"><div><h2 class="card-title">Matriks Perbandingan Penelitian Terdahulu</h2></div></div>
+          <div class="card-header"><div><h2 class="card-title">Comparison with previous research</h2></div></div>
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>Sistem / Riset</th><th>Pendekatan</th><th>Tanpa Tombol Fisik</th><th>Anti Audio Leak</th><th>Zero-Knowledge</th><th>Konteks POS/ATM Publik</th></tr></thead>
+              <thead><tr><th>System / study</th><th>Approach</th><th>No physical buttons</th><th>Audio privacy</th><th>Zero-Knowledge</th><th>Public POS / ATM use</th></tr></thead>
               <tbody id="research-gap-tbody"></tbody>
             </table>
           </div>
         </div>
         <div class="research-split">
           <div class="card">
-            <div class="card-header"><div><h2 class="card-title">Perbandingan BCI Non-Invasif</h2></div></div>
+            <div class="card-header"><div><h2 class="card-title">Noninvasive brain–computer interfaces compared</h2></div></div>
             <div class="table-wrap">
               <table class="data-table" style="min-width:460px">
-                <thead><tr><th>Aspek</th><th>Invasif (Implan Bedah)</th><th>SONIC-ZK Hybrid</th></tr></thead>
+                <thead><tr><th>Feature</th><th>Invasive (surgical implant)</th><th>SONIC-ZK Hybrid</th></tr></thead>
                 <tbody id="bci-comparison-tbody"></tbody>
               </table>
             </div>
           </div>
           <div class="card">
-            <div class="card-header"><div><h2 class="card-title">Prinsip Desain &amp; Keselamatan</h2></div></div>
+            <div class="card-header"><div><h2 class="card-title">Design and safety principles</h2></div></div>
             <ul class="spec-list">
-              <li class="spec-item"><span class="spec-key">1. Open-Ear</span><span class="spec-val">Bone-conduction menjaga suara lingkungan</span></li>
-              <li class="spec-item"><span class="spec-key">2. Pilihan arah</span><span class="spec-val">Tiga arah di ATM dan dua di kasir</span></li>
-              <li class="spec-item"><span class="spec-key">3. Anti Beban Kamera</span><span class="spec-val">Sidik jari HP utama, 3 gestur sebagai fallback</span></li>
-              <li class="spec-item"><span class="spec-key">4. Biometrik Pribadi</span><span class="spec-val">Tidak menyentuh scanner publik rawan skimming</span></li>
-              <li class="spec-item"><span class="spec-key">5. Alat Sekunder</span><span class="spec-val">Melengkapi tongkat putih / anjing pemandu</span></li>
+              <li class="spec-item"><span class="spec-key">1. Open-Ear</span><span class="spec-val">Bone conduction keeps ambient sounds audible</span></li>
+              <li class="spec-item"><span class="spec-key">2. Directional choices</span><span class="spec-val">Three directions at the ATM and two at checkout</span></li>
+              <li class="spec-item"><span class="spec-key">3. Lower camera load</span><span class="spec-val">Phone fingerprint first, with a three-gesture fallback</span></li>
+              <li class="spec-item"><span class="spec-key">4. Private biometrics</span><span class="spec-val">Avoid touching a public reader that may be vulnerable to skimming</span></li>
+              <li class="spec-item"><span class="spec-key">5. Additional support</span><span class="spec-val">Complements a white cane or guide dog</span></li>
             </ul>
           </div>
         </div>
-        <div class="card-header" style="margin-top:0.5rem"><h2 class="card-title">Sumber Utama</h2></div>
+        <div class="card-header" style="margin-top:0.5rem"><h2 class="card-title">Key sources</h2></div>
         <div class="citations-grid" id="citations-grid"></div>
       </section>
 
@@ -834,37 +834,37 @@
       <section id="panel-audit" class="tab-panel" role="tabpanel" aria-labelledby="tab-audit">
         <div class="view-header">
           <div>
-            <div class="view-eyebrow"><span class="status-dot"></span> Catatan Verifikasi Anonim</div>
-            <h1 class="view-title">Audit Bukti Zero-Knowledge</h1>
-            <p class="view-lead">Riwayat simulasi mencatat waktu, terminal, nominal, metode, penanda sesi, dan hasil. Latihan 3D terpisah dari riwayat ini.</p>
+            <div class="view-eyebrow"><span class="status-dot"></span> Anonymous verification log</div>
+            <h1 class="view-title">Zero-knowledge proof audit</h1>
+            <p class="view-lead">The simulation records the time, terminal, amount, method, session identifier and result. This log excludes the 3D missions.</p>
           </div>
           <div style="display:flex;gap:0.5rem;flex-wrap:wrap">
-            <button type="button" class="btn btn-primary btn-sm" id="btn-export-audit">Export JSON Audit</button>
-            <button type="button" class="btn btn-sm" id="btn-clear-audit">Hapus Riwayat</button>
+            <button type="button" class="btn btn-primary btn-sm" id="btn-export-audit">Export audit JSON</button>
+            <button type="button" class="btn btn-sm" id="btn-clear-audit">Clear history</button>
           </div>
         </div>
         <div class="audit-summary-grid">
-          <div class="metric-card"><span class="metric-label">Total Bukti Diuji</span><span class="metric-value" id="audit-total">0</span></div>
-          <div class="metric-card"><span class="metric-label">Terverifikasi</span><span class="metric-value" id="audit-verified" style="color:var(--accent-emerald)">0</span></div>
-          <div class="metric-card"><span class="metric-label">Ditolak</span><span class="metric-value" id="audit-rejected" style="color:var(--accent-terracotta)">0</span></div>
-          <div class="metric-card"><span class="metric-label">Data pengguna</span><span class="metric-value">Fiktif</span></div>
+          <div class="metric-card"><span class="metric-label">Proofs tested</span><span class="metric-value" id="audit-total">0</span></div>
+          <div class="metric-card"><span class="metric-label">Verified</span><span class="metric-value" id="audit-verified" style="color:var(--accent-emerald)">0</span></div>
+          <div class="metric-card"><span class="metric-label">Rejected</span><span class="metric-value" id="audit-rejected" style="color:var(--accent-terracotta)">0</span></div>
+          <div class="metric-card"><span class="metric-label">User data</span><span class="metric-value">Fictional</span></div>
         </div>
         <div class="card">
           <div class="table-wrap">
             <table class="data-table">
-              <thead><tr><th>ID</th><th>Waktu</th><th>Terminal</th><th>Metode Lokal</th><th>Nominal</th><th>Nullifier</th><th>Bukti / Waktu</th><th>Status</th><th>Data Bocor</th></tr></thead>
+              <thead><tr><th>ID</th><th>Time</th><th>Terminal</th><th>Local method</th><th>Amount</th><th>Nullifier</th><th>Proof / time</th><th>Status</th><th>Data exposed</th></tr></thead>
               <tbody id="audit-ledger-tbody"></tbody>
             </table>
           </div>
-          <div class="empty-state" id="audit-empty">Belum ada transaksi tercatat. Jalankan simulasi untuk mengisi log audit.</div>
+          <div class="empty-state" id="audit-empty">No transactions yet. Run a simulation to populate the audit log.</div>
         </div>
       </section>
     </main>
 
     <footer class="app-footer">
       <div class="footer-inner">
-        <span><strong>SONIC-ZK (Early Concept)</strong> — HTML, CSS, JavaScript, Web Audio API, SHA-256, Three.js WebGL &amp; aset GLB Blender.</span>
-        <span>Seluruh verifikasi Zero-Knowledge dan audio spasial berjalan lokal di browser.</span>
+        <span><strong>SONIC-ZK (Early Concept)</strong> — HTML, CSS, JavaScript, Web Audio API, SHA-256, Three.js WebGL and Blender GLB assets.</span>
+        <span>All simulated zero-knowledge checks and spatial audio processing run locally in your browser.</span>
       </div>
     </footer>
   </div>

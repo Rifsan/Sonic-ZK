@@ -79,8 +79,14 @@ window.SonicZK = window.SonicZK || {};
     try {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      const utter = new SpeechSynthesisUtterance(text);
-      utter.lang = "id-ID";
+      // Read local amounts as rupiah instead of spelling the currency symbol.
+      const spoken = text.replace(/\bRp\s+(\d+(?:,\d{3})*)/g, "$1 rupiah");
+      const utter = new SpeechSynthesisUtterance(spoken);
+      const voices = window.speechSynthesis.getVoices();
+      const voice = voices.find(v => /^en-US$/i.test(v.lang)) ||
+        voices.find(v => /^en(?:[-_]|$)/i.test(v.lang));
+      if (voice) utter.voice = voice;
+      utter.lang = voice ? voice.lang : "en-US";
       utter.rate = (options && options.rate) || 1.12;
       utter.pitch = (options && options.pitch) || 1.0;
       utter.volume = 0.9;
@@ -158,7 +164,7 @@ window.SonicZK = window.SonicZK || {};
 
     playDirectionCue: function (dir) {
       const dirs = (window.SonicZK.DATA && window.SonicZK.DATA.SPATIAL_DIRECTIONS) || {};
-      const item = dirs[dir] || { pan: 0, freq: 560, spoken: "Arah tengah." };
+      const item = dirs[dir] || { pan: 0, freq: 560, spoken: "Center." };
       preferredPanBias = item.pan;
       if (perspective === "bystander") return;
       playTone({ freq: item.freq, pan: item.pan, duration: 0.22, gain: 0.24, type: "sine" });
@@ -219,7 +225,7 @@ window.SonicZK = window.SonicZK || {};
       setTimeout(function () {
         playTone({ freq: 880, pan: 0.25, duration: 0.28, gain: 0.2, type: "sine" });
       }, 95);
-      speak(message || "Sesi privat aktif. Pilih Kiri untuk tarik tunai, Tengah untuk cek saldo, atau Kanan untuk pembayaran.");
+      speak(message || "Private session active. Choose left to withdraw cash, center to check your balance or right to pay.");
     },
 
     playZkVerified: function () {
@@ -234,7 +240,7 @@ window.SonicZK = window.SonicZK || {};
           playTone({ freq: n.freq, pan: n.pan, duration: 0.36, gain: 0.18, type: "sine" });
         }, n.delay);
       });
-      speak("Bukti Zero-Knowledge terverifikasi. Transaksi disetujui.", { force: true });
+      speak("Zero-knowledge proof verified. Transaction approved.", { force: true });
     },
 
     playErrorBuzz: function (reason) {
@@ -243,7 +249,7 @@ window.SonicZK = window.SonicZK || {};
       setTimeout(function () {
         playTone({ freq: 165, endFreq: 110, pan: 0.3, duration: 0.22, gain: 0.26, type: "sawtooth" });
       }, 170);
-      speak(reason || "Bukti ditolak secara privat.", { force: true });
+      speak(reason || "Proof rejected privately.", { force: true });
     },
 
     playSpatialSweep: function () {
@@ -260,7 +266,7 @@ window.SonicZK = window.SonicZK || {};
           playTone({ freq: c.freq, pan: c.pan, duration: 0.2, gain: 0.22, type: "sine" });
         }, c.delay);
       });
-      speak("Uji arah kiri, tengah, dan kanan aktif.");
+      speak("Testing left, center and right.");
     }
   };
 

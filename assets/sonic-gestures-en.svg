@@ -1,0 +1,51 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 920 456" width="920" height="456" role="img" aria-labelledby="title desc">
+  <title id="title">Gesture controls</title>
+  <desc id="desc">The glasses detect a hand gesture. Three audio directions correspond to three amounts. The phone confirms the selection over NFC.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0 10 5 0 10Z" fill="#dfcbd7"/>
+    </marker>
+    <style>
+      text {font: 16px Arial, sans-serif;fill:#f8f6f7;text-anchor:middle}
+      .heading {font-weight:700}
+      .note {font-size:14px;fill:#ecdae5}
+      .link {fill:none;stroke:#dfcbd7;stroke-width:1.6;marker-end:url(#arrow)}
+      .card {fill:#201e20;stroke:#b5a5ae;stroke-width:1.4}
+      .active {fill:#372732;stroke:#ddb9cf;stroke-width:1.6}
+    </style>
+  </defs>
+  <rect width="100%" height="100%" fill="#121112"/>
+  <rect class="active" x="16" y="16" width="254" height="98" rx="10"/>
+  <text x="143" y="48" class="heading">Smart glasses</text>
+  <text x="143" y="70" class="body">Bone conduction and a</text>
+  <text x="143" y="92" class="body">hand-tracking camera</text>
+  <rect class="card" x="414" y="16" width="264" height="98" rx="10"/>
+  <text x="546" y="59" class="heading">Hand gesture</text>
+  <text x="546" y="81" class="body">Swipe near the chest</text>
+  <path class="link" d="M414 65H270"/>
+  <text x="342" y="56" class="note">Detected by</text>
+  <path class="link" d="M101 114V202"/>
+  <path class="link" d="M183 114V158H318V202"/>
+  <path class="link" d="M239 114V137H535V202"/>
+  <text x="261" y="182" class="note">Three-way audio menu</text>
+  <rect class="card" x="16" y="202" width="170" height="70" rx="10"/>
+  <text x="101" y="231" class="heading">LEFT</text>
+  <text x="101" y="253" class="body">Rp 100,000</text>
+  <rect class="active" x="233" y="202" width="170" height="70" rx="10"/>
+  <text x="318" y="231" class="heading">CENTER</text>
+  <text x="318" y="253" class="body">Rp 300,000</text>
+  <rect class="card" x="450" y="202" width="170" height="70" rx="10"/>
+  <text x="535" y="231" class="heading">RIGHT</text>
+  <text x="535" y="253" class="body">Rp 500,000</text>
+  <path class="link" d="M318 272V340"/>
+  <text x="410" y="311" class="note">Confirm selection</text>
+  <rect class="active" x="157" y="340" width="322" height="100" rx="10"/>
+  <text x="318" y="373" class="heading">Phone wallet</text>
+  <text x="318" y="395" class="body">Secure element and</text>
+  <text x="318" y="417" class="body">zero-knowledge prover</text>
+  <path class="link" d="M479 390H698"/>
+  <text x="588" y="378" class="note">Tap phone via NFC</text>
+  <rect class="card" x="698" y="340" width="206" height="100" rx="10"/>
+  <text x="801" y="384" class="heading">ATM</text>
+  <text x="801" y="406" class="body">NFC reader</text>
+</svg>

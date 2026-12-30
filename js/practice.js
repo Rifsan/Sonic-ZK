@@ -1,14 +1,14 @@
 /* The game has its own simulated sessions. Never debit the workbench wallet. */
 const el = id => document.getElementById(id);
 const { DATA, AudioEngine: audio } = window.SonicZK;
-const price = value => "Rp " + value.toLocaleString("id-ID");
+const price = value => "Rp " + value.toLocaleString("en-US");
 const keyDirections = {arrowleft:"left",a:"left",arrowright:"right",d:"right",arrowup:"up",w:"up",arrowdown:"down",s:"down"};
 const steps = {walk:1,tap:2,tapping:2,service:3,amount:3,payment:3,confirm:3,auth:4,verifying:4,collect:5,taking:5,done:5,cancel:0};
-const labels = {up:"↑ Maju", left:"← Kiri", down:"↓ Mundur", right:"Kanan →"};
+const labels = {up:"↑ Forward", left:"← Left", down:"↓ Back", right:"Right →"};
 const missions = [
-  "Tarik Rp 300.000. Dengarkan pilihan nominal sebelum mencubit.",
-  "Bayar pesanan kopi senilai Rp 45.000 di Kopi Senja.",
-  "Bayar belanja senilai Rp 128.500 di Segar Mart."
+  "Withdraw Rp 300,000. Listen to the amounts before pinching.",
+  "Pay Rp 45,000 for coffee at Kopi Senja.",
+  "Pay Rp 128,500 for groceries at Segar Mart."
 ];
 
 export function initPractice(stageView) {
@@ -22,8 +22,9 @@ export function initPractice(stageView) {
   const busy = () => ["tapping","confirm","verifying","taking"].includes(phase);
   const selected = () => DATA.optionsFor(phase).find(o=>o.dir === direction);
   function route() {
-    if (lane) return "Jalur pemandu satu langkah di " + (lane > 0 ? "kiri." : "kanan.");
-    return "Di jalur pemandu. Maju " + distance + " langkah ke terminal.";
+    if (lane) return "The tactile path is one step to your " + (lane > 0 ? "left." : "right.");
+    return "You are on the tactile path. Move forward " + distance +
+      (distance === 1 ? " step" : " steps") + " to the terminal.";
   }
   function read() {
     const instructions = el("mission-hint").textContent;
@@ -37,28 +38,28 @@ export function initPractice(stageView) {
     const hadFocus = choices.contains(document.activeElement);
     const options = menu() ? DATA.optionsFor(phase) : [];
     const sc = scenario();
-    const bill = sc.payment ? sc.place + ". Tagihan " + price(sc.amount) + "." : "";
+    const bill = sc.payment ? sc.place + ". Total " + price(sc.amount) + "." : "";
     const status = {
-      walk:[route(), lane ? "Temukan jalur" : "Maju satu langkah"],
-      tap:["Terminal terjangkau. Tekan Spasi untuk menempelkan ponsel.", "Tempel ponsel"],
-      tapping:["Ponsel mendekati bantalan NFC.", "Membaca NFC…"],
-      service:["Kiri tarik tunai, tengah cek saldo, kanan bayar atau transfer. Pilih arah, lalu Spasi.", "Konfirmasi layanan"],
-      amount:["Kiri seratus ribu, tengah tiga ratus ribu, kanan lima ratus ribu. Pilih arah, lalu Spasi.", "Cubit untuk memilih"],
-      payment:[bill + " Kiri untuk batal, kanan untuk bayar. Pilih arah, lalu Spasi.", "Konfirmasi pilihan"],
-      confirm:["Pilihan diterima.", "Mengonfirmasi…"],
-      auth:[(bill || "Tarik tunai Rp 300.000.") + " Tekan Spasi untuk menyentuh sensor ponsel.", "Verifikasi sidik jari"],
-      verifying:["Memeriksa di ponsel. Tunggu hasil otorisasi.", "Memverifikasi…"],
-      collect:["Penarikan disetujui. Tekan Spasi untuk mengambil uang dari slot.", "Ambil uang"],
-      taking:["Tangan menjangkau slot uang.", "Mengambil uang…"],
-      done:[(index ? "Pembayaran " + price(sc.amount) + " disetujui." : "Rp 300.000 sudah diambil.") +
-        " " + completed.size + " dari 3 misi selesai.", completed.size === 3 ? "Main lagi" : "Misi berikutnya"],
-      cancel:["Transaksi dibatalkan. Saldo latihan tetap utuh.", "Coba lagi"]
+      walk:[route(), lane ? "Find the path" : "Step forward"],
+      tap:["You are within reach. Press Space to tap your phone.", "Tap phone"],
+      tapping:["Moving the phone toward the NFC pad.", "Reading NFC…"],
+      service:["Left to withdraw cash, center to check your balance, right to pay or transfer. Choose a direction and press Space.", "Confirm service"],
+      amount:["Left for Rp 100,000, center for Rp 300,000, right for Rp 500,000. Choose a direction and press Space.", "Pinch to select"],
+      payment:[bill + " Choose left to cancel or right to pay, then press Space.", "Confirm choice"],
+      confirm:["Selection received.", "Confirming…"],
+      auth:[(bill || "Withdraw Rp 300,000.") + " Press Space to touch the phone sensor.", "Verify fingerprint"],
+      verifying:["Checking on your phone. Wait for authorization.", "Verifying…"],
+      collect:["Withdrawal approved. Press Space to collect the cash.", "Collect cash"],
+      taking:["Reaching for the cash dispenser.", "Collecting cash…"],
+      done:[(index ? "Payment of " + price(sc.amount) + " approved." : "You collected Rp 300,000.") +
+        " " + completed.size + " of 3 missions complete.", completed.size === 3 ? "Play again" : "Next mission"],
+      cancel:["Transaction canceled. Your practice balance is unchanged.", "Try again"]
     }[phase];
     shell.dataset.phase = phase;
-    el("mission-step").textContent = phase === "cancel" ? "Sesi ditutup" : "Langkah " + steps[phase] + " dari 5";
-    el("mission-title").textContent = phase === "done" ? "Misi selesai" : ["ATM","Kopi Senja","Segar Mart"][index];
+    el("mission-step").textContent = phase === "cancel" ? "Session closed" : "Step " + steps[phase] + " of 5";
+    el("mission-title").textContent = phase === "done" ? "Mission complete" : ["ATM","Kopi Senja","Segar Mart"][index];
     el("mission-goal").textContent = goal;
-    el("mission-count").textContent = completed.size + " / 3 misi";
+    el("mission-count").textContent = completed.size + " / 3 missions";
     el("game-cancel").hidden = ["cancel","done","taking","collect"].includes(phase);
     action.textContent = status[1];
     action.disabled = busy();
@@ -123,18 +124,18 @@ export function initPractice(stageView) {
       else audio.playPinchClick(lane > 0 ? -.9 : lane < 0 ? .9 : 0, 430 + (4-distance)*85);
       stageView.walk(distance,lane);
       if (!distance) return enter("tap",1);
-      action.textContent = lane ? "Temukan jalur" : "Maju satu langkah";
+      action.textContent = lane ? "Find the path" : "Step forward";
       return hint(route());
     }
     if (!menu()) return;
     const next = (dir === "up" || dir === "down") ? "center" : dir;
     const choice = DATA.optionsFor(phase).find(o=>o.dir===next);
-    if (!choice) return hint("Kiri untuk batal, kanan untuk bayar.");
+    if (!choice) return hint("Choose left to cancel or right to pay.");
     direction = next;
     stageView.focus(direction);
     for (const b of choices.children) b.setAttribute("aria-pressed",String(b.dataset.move===next));
-    audio.playSpatialOption(choice,choice.dirLabel + ", " + choice.title + ". Tekan spasi untuk konfirmasi.");
-    el("mission-hint").textContent = choice.title + " dipilih. " + (phase === "payment" ? price(scenario().amount) + ". " : "") + "Tekan Spasi untuk konfirmasi.";
+    audio.playSpatialOption(choice,choice.dirLabel + ", " + choice.title + ". Press Space to confirm.");
+    el("mission-hint").textContent = choice.title + " selected. " + (phase === "payment" ? price(scenario().amount) + ". " : "") + "Press Space to confirm.";
   }
   function cancel() {
     if (!phase || ["taking","collect","done","cancel"].includes(phase)) return;
@@ -151,17 +152,17 @@ export function initPractice(stageView) {
     audio.unlock();
     if (phase === "walk") return move(lane > 0 ? "left" : lane < 0 ? "right" : "up");
     if (phase === "tap") {
-      audio.playNfcLock("Sesi privat aktif.");
+      audio.playNfcLock("Private session active.");
       return enter("tapping",2);
     }
     if (phase === "service") {
-      if (selected().id === "balance") return hint("Saldo latihan Rp 1.250.000. Pilih kiri untuk tarik tunai.");
-      if (selected().id !== "withdraw") return hint("Misi ini adalah tarik tunai. Pilih kiri.");
+      if (selected().id === "balance") return hint("Your practice balance is Rp 1,250,000. Choose left to withdraw cash.");
+      if (selected().id !== "withdraw") return hint("This mission is a cash withdrawal. Choose left.");
       return enter("amount",4,"left");
     }
     if (phase === "amount" || phase === "payment") {
       if (selected().id === "cancel") return cancel();
-      if (phase === "amount" && selected().amount !== 300000) return hint("Nominal berbeda. Cari tiga ratus ribu di tengah.");
+      if (phase === "amount" && selected().amount !== 300000) return hint("Try another amount. Choose Rp 300,000 in the center.");
       audio.playPinchClick(selected().pan,620);
       return enter("confirm",4,direction);
     }

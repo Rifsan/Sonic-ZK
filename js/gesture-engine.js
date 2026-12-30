@@ -13,7 +13,7 @@ window.SonicZK = window.SonicZK || {};
   let rafId = null;
   let width = 320;
   let height = 225;
-  let activeGesture = "Idle (Siap)";
+  let activeGesture = "Idle (ready)";
   let gesturePulse = 0;
   let offsetX = 0;
   let offsetY = 0;
@@ -140,7 +140,7 @@ window.SonicZK = window.SonicZK || {};
     ctx.fillStyle = "#9F969A";
     ctx.fillText("EDGE-AI LOCAL · 21 KEYPOINTS", 12, 18);
     ctx.fillStyle = gesturePulse > 0.2 ? "#34D399" : "#E4C7D6";
-    ctx.fillText("GESTUR: " + activeGesture.toUpperCase(), 12, height - 10);
+    ctx.fillText("GESTURE · " + activeGesture.toUpperCase(), 12, height - 10);
 
     rafId = window.requestAnimationFrame(drawFrame);
   }
@@ -208,13 +208,13 @@ window.SonicZK = window.SonicZK || {};
       latencyMs = Math.round(18 + Math.random() * 10);
       gesturePulse = 1.0;
 
-      if (type === "left") { activeGesture = "Swipe Kiri"; offsetX = -1.0; }
-      else if (type === "right") { activeGesture = "Swipe Kanan"; offsetX = 1.0; }
-      else if (type === "up") { activeGesture = "Swipe Atas"; offsetY = -1.0; }
-      else if (type === "down") { activeGesture = "Swipe Bawah"; offsetY = 1.0; }
-      else if (type === "pinch") { activeGesture = "Air Pinch (Pilih)"; pinchAmount = 1.0; }
+      if (type === "left") { activeGesture = "Swipe left"; offsetX = -1.0; }
+      else if (type === "right") { activeGesture = "Swipe right"; offsetX = 1.0; }
+      else if (type === "up") { activeGesture = "Swipe up"; offsetY = -1.0; }
+      else if (type === "down") { activeGesture = "Swipe down"; offsetY = 1.0; }
+      else if (type === "pinch") { activeGesture = "Air pinch (select)"; pinchAmount = 1.0; }
       else if (type === "double-pinch") { activeGesture = "Double Pinch (ZK)"; pinchAmount = 1.0; }
-      else if (type === "hold") { activeGesture = "Palm Hold (Hapus)"; offsetY = 0.5; }
+      else if (type === "hold") { activeGesture = "Hold palm (clear)"; offsetY = 0.5; }
       else { activeGesture = "Idle"; }
 
       if (hapticChannel) pulseHaptics(hapticChannel);
