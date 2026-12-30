@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="css/layout.css" />
   <link rel="stylesheet" href="css/components.css" />
   <link rel="stylesheet" href="css/practice.css" />
+  <link rel="stylesheet" href="css/figma-flow.css" />
 
   <!-- Local vendored Three.js v0.170.0 importmap -->
   <script type="importmap">
@@ -28,6 +29,7 @@
   <script src="js/gesture-engine.js" defer></script>
   <script src="js/radar-view.js" defer></script>
   <script src="js/architecture-view.js" defer></script>
+  <script src="js/figma-flow.js" defer></script>
   <script src="js/app.js" defer></script>
   <script type="module" src="js/scene3d.js"></script>
 </head>
@@ -52,6 +54,7 @@
 
         <nav class="nav-tabs" role="tablist" aria-label="SONIC-ZK main navigation">
           <button type="button" class="nav-tab" role="tab" id="tab-simulasi" data-tab="simulasi" aria-selected="true" aria-controls="panel-simulasi">Simulator</button>
+          <button type="button" class="nav-tab" role="tab" id="tab-designflow" data-tab="designflow" aria-selected="false" aria-controls="panel-designflow">Design flow</button>
           <button type="button" class="nav-tab" role="tab" id="tab-demo3d" data-tab="demo3d" aria-selected="false" aria-controls="panel-demo3d">3D simulator</button>
           <button type="button" class="nav-tab" role="tab" id="tab-tutorial" data-tab="tutorial" aria-selected="false" aria-controls="panel-tutorial">Tutorial</button>
           <button type="button" class="nav-tab" role="tab" id="tab-arsitektur" data-tab="arsitektur" aria-selected="false" aria-controls="panel-arsitektur">Architecture</button>
@@ -857,6 +860,60 @@
             </table>
           </div>
           <div class="empty-state" id="audit-empty">No transactions yet. Run a simulation to populate the audit log.</div>
+        </div>
+      </section>
+
+      <!-- ==================================================================
+           VIEW 7: FIGMA-STYLE BRANCHING DESIGN FLOW CANVAS
+           ================================================================== -->
+      <section id="panel-designflow" class="tab-panel" role="tabpanel" aria-labelledby="tab-designflow">
+        <div class="view-header">
+          <div>
+            <div class="view-eyebrow"><span class="status-dot"></span> Figma Reference Flow</div>
+            <h1 class="view-title">SONIC-ZK branching design flow</h1>
+            <p class="view-lead">
+              Reference flow modeled after the SONIC-ZK Figma frames: main mobile spine (<strong>01 → 05</strong>), three-tier authentication fallbacks, and the three-way action branches (ATM withdrawal, private balance check, and POS checkout). Click any frame to inspect tokens and jump to the live screen.
+            </p>
+          </div>
+          <button type="button" class="btn btn-sm btn-plum" data-goto-tab="simulasi">Open live simulator</button>
+        </div>
+
+        <div class="figma-shell">
+          <div class="figma-bar" role="toolbar" aria-label="Design flow canvas toolbar">
+            <div class="figma-crumb">
+              <span class="figma-dot" aria-hidden="true"></span>
+              <span>SONIC-ZK</span>
+              <span style="opacity:0.45">/</span>
+              <span>Prototype Flow</span>
+              <span class="figma-branch-pill">branch: main</span>
+            </div>
+
+            <div class="figma-branches" role="group" aria-label="Filter flow branches">
+              <button type="button" class="fg-branch-btn" data-fg-branch="all" aria-pressed="true">All branches</button>
+              <button type="button" class="fg-branch-btn" data-fg-branch="atm" aria-pressed="false">ATM Cash</button>
+              <button type="button" class="fg-branch-btn" data-fg-branch="bal" aria-pressed="false">Balance</button>
+              <button type="button" class="fg-branch-btn" data-fg-branch="pos" aria-pressed="false">POS Checkout</button>
+              <button type="button" class="fg-branch-btn" data-fg-branch="auth" aria-pressed="false">Auth Fallback</button>
+            </div>
+
+            <div class="figma-zoom-group" role="group" aria-label="Canvas zoom controls">
+              <button type="button" class="fg-zoom-btn" id="fg-zoom-out" aria-label="Zoom out">&#8722;</button>
+              <span class="fg-zoom-readout" id="fg-zoom-readout">86%</span>
+              <button type="button" class="fg-zoom-btn" id="fg-zoom-in" aria-label="Zoom in">+</button>
+              <button type="button" class="fg-zoom-btn" id="fg-zoom-fit">Fit</button>
+            </div>
+          </div>
+
+          <div class="figma-workspace">
+            <div class="figma-viewport" id="figma-viewport" aria-label="Interactive branching artboard canvas">
+              <div class="figma-stage" id="figma-stage">
+                <svg class="figma-edges" id="figma-edges" aria-hidden="true"></svg>
+              </div>
+              <div class="figma-hint">Drag canvas to pan · Click any frame to inspect</div>
+            </div>
+
+            <aside class="figma-inspector" id="fg-inspector-body" aria-label="Frame properties inspector"></aside>
+          </div>
         </div>
       </section>
     </main>

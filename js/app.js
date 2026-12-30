@@ -179,6 +179,8 @@ window.SonicZK = window.SonicZK || {};
       });
     } else if (tabId === "audit") {
       renderAuditView();
+    } else if (tabId === "designflow") {
+      if (window.SonicZK.FigmaFlow) window.SonicZK.FigmaFlow.refresh();
     }
   }
 
