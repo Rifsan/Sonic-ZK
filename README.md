@@ -2,6 +2,10 @@
 
 Purwarupa web untuk mempelajari transaksi mandiri pengguna tunanetra. Alurnya mengikuti dokumen SONIC melalui lima langkah, yaitu tempel, dengar, pilih, verifikasi, dan otorisasi.
 
+## Demo Langsung (GitHub Pages)
+
+**[Klik di sini untuk membuka desain & simulasi SONIC-ZK](https://rifsan.github.io/Sonic-ZK/)** — ter-deploy otomatis dari branch `main` tanpa perlu instalasi atau server lokal.
+
 ## Menjalankan proyek
 
 Jalankan dari direktori proyek dengan Python 3, lalu buka [aplikasi lokal](http://127.0.0.1:8765/) di browser yang mendukung WebGL 2.
