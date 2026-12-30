@@ -37,16 +37,8 @@
     1.5101,
     -0.0
   ],
-  "whiteCanePos": [
-    0.36,
-    0.0,
-    0.44
-  ],
-  "whiteCaneRotEuler": [
-    -0.0908,
-    0.0,
-    -0.0611
-  ],
+  "whiteCanePos": [-0.065, 0, 0.346],
+  "whiteCaneRotEuler": [0, 0, 0],
   "cashGrabNormTime": 0.52,
   "cashSlideEndNormTime": 0.42
 }
