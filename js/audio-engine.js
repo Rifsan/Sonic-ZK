@@ -1,6 +1,6 @@
 /* ==========================================================================
    SONIC-ZK Binaural 3D Spatial Audio Engine (Web Audio API)
-   Asymmetric Left/Center/Right Panning + Bystander 1 m (0 dB) Isolation
+   Asymmetric Left/Center/Right Panning + Simulated Bystander Mute
    ========================================================================== */
 
 window.SonicZK = window.SonicZK || {};
@@ -210,13 +210,16 @@ window.SonicZK = window.SonicZK || {};
       playTone({ freq: (pitch || 520) * 1.15, endFreq: (pitch || 520) * 1.45, pan: pan || 0, duration: 0.075, gain: 0.22, type: "square" });
     },
 
-    playNfcLock: function () {
+    stopSpeech: cancelSpeech,
+    guide: function (message) { speak(message, { force: true }); },
+
+    playNfcLock: function (message) {
       if (perspective === "bystander") return;
       playTone({ freq: 587.33, pan: -0.25, duration: 0.18, gain: 0.2, type: "sine" });
       setTimeout(function () {
         playTone({ freq: 880, pan: 0.25, duration: 0.28, gain: 0.2, type: "sine" });
       }, 95);
-      speak("Sesi privat aktif. Pilih Kiri untuk tarik tunai, Tengah untuk cek saldo, atau Kanan untuk pembayaran.");
+      speak(message || "Sesi privat aktif. Pilih Kiri untuk tarik tunai, Tengah untuk cek saldo, atau Kanan untuk pembayaran.");
     },
 
     playZkVerified: function () {

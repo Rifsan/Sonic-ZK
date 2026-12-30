@@ -146,30 +146,34 @@ window.SonicZK.DATA = {
       spoken: "Kiri: seratus ribu rupiah."
     },
     {
-      id: "amt-500",
-      dir: "center",
-      dirLabel: "TENGAH",
-      title: "Rp 500.000",
-      amount: 500000,
-      pan: 0.0,
-      pitch: 560,
-      audio: [30, 100, 30],
-      haptic: [25, 100, 25],
-      spoken: "Tengah: lima ratus ribu rupiah."
+      id: "amt-300", dir: "center", dirLabel: "TENGAH", title: "Rp 300.000", amount: 300000,
+      pan: 0, pitch: 560, audio: [30, 100, 30], haptic: [25, 100, 25],
+      spoken: "Tengah, tiga ratus ribu rupiah."
     },
     {
-      id: "amt-1000",
-      dir: "right",
-      dirLabel: "KANAN",
-      title: "Rp 1.000.000",
-      amount: 1000000,
-      pan: 0.88,
-      pitch: 700,
-      audio: [15, 28, 100],
-      haptic: [15, 22, 100],
-      spoken: "Kanan: satu juta rupiah."
+      id: "amt-500", dir: "right", dirLabel: "KANAN", title: "Rp 500.000", amount: 500000,
+      pan: 0.88, pitch: 700, audio: [15, 28, 100], haptic: [15, 22, 100],
+      spoken: "Kanan, lima ratus ribu rupiah."
     }
   ],
+
+  PAYMENT_OPTIONS: [
+    {
+      id: "cancel", dir: "left", dirLabel: "KIRI", title: "Batal", desc: "Akhiri tanpa pembayaran.",
+      pan: -0.88, pitch: 430, audio: [100, 0, 15], haptic: [100, 0, 15],
+      spoken: "Kiri, batal. Konfirmasi untuk mengakhiri sesi."
+    },
+    {
+      id: "pay", dir: "right", dirLabel: "KANAN", title: "Bayar", desc: "Verifikasi di ponsel.",
+      pan: 0.88, pitch: 700, audio: [15, 0, 100], haptic: [15, 0, 100],
+      spoken: "Kanan, bayar. Lanjutkan ke verifikasi lokal."
+    }
+  ],
+
+  optionsFor(phase) {
+    if (phase === "payment") return this.PAYMENT_OPTIONS;
+    return phase === "amount" ? this.AMOUNT_OPTIONS : this.SPATIAL_MENU;
+  },
 
   SCENARIOS: [
     {
@@ -186,7 +190,7 @@ window.SonicZK.DATA = {
       description: "Alur utama Figma: Tap NFC, pilih menu spasial 3 arah, verifikasi lokal, dan cairkan uang."
     },
     {
-      id: "cafe-public",
+      id: "cafe-public", payment: true, place: "Kopi Senja",
       label: "Kafe Publik — Pembayaran Kopi",
       merchantId: "POS-KOPI-SENJA-042",
       terminalType: "POS Layar Sentuh Datar",
@@ -196,10 +200,10 @@ window.SonicZK.DATA = {
       dispenseHeadline: "Verified. Payment complete.",
       collectLabel: "TRANSACTION COMPLETE",
       slotLabel: "POS RECEIPT",
-      description: "Pembayaran kasir tanpa tombol fisik; menguji zero audio shoulder-surfing."
+      description: "Tagihan kopi dari kasir. Kiri untuk batal, kanan untuk bayar."
     },
     {
-      id: "minimarket",
+      id: "minimarket", payment: true, place: "Segar Mart",
       label: "Minimarket — Belanja Harian",
       merchantId: "POS-SEGAR-MART-209",
       terminalType: "Self-Checkout Flat-Glass",
@@ -209,7 +213,7 @@ window.SonicZK.DATA = {
       dispenseHeadline: "Verified. Take your receipt.",
       collectLabel: "CHECKOUT COMPLETE",
       slotLabel: "SELF-CHECKOUT",
-      description: "Transaksi cepat memakai menu 3 arah dan autentikasi lokal adaptif."
+      description: "Tagihan belanja dari kasir. Kiri untuk batal, kanan untuk bayar."
     },
     {
       id: "insufficient-balance",
@@ -249,13 +253,13 @@ window.SonicZK.DATA = {
       stage: 4,
       code: "04",
       title: "Pilih Nominal Privat",
-      caption: "Konfirmasi nominal Rp 500.000 dengan double micro-pinch di dalam kerucut kamera Edge-AI tanpa menyentuh kaca ATM."
+      caption: "Di depan dada, pengguna mencubit dua kali untuk memilih Rp 300.000 di tengah. Kiri Rp 100.000 dan kanan Rp 500.000."
     },
     {
       stage: 5,
       code: "05",
-      title: "Verifikasi & ZK 192 B",
-      caption: "Ibu jari kanan menyentuh sensor sidik jari HP di tangan kiri, lalu bukti zk-SNARK 192 byte meluncur ke ATM (0 bit biometrik dikirim)."
+      title: "Verifikasi lokal",
+      caption: "Ibu jari kanan menyentuh sensor di ponsel. Garis hijau memperagakan pengiriman bukti simulasi yang terikat pada nominal, terminal, dan tantangan sesi."
     },
     {
       stage: 6,
@@ -267,7 +271,7 @@ window.SonicZK.DATA = {
       stage: 7,
       code: "07",
       title: "Selesai & Uji Bystander",
-      caption: "Pengguna memegang uang dan ponsel dengan tenang; orang di sebelah menoleh ke layar gelap karena 0 dB audio bocor dan tidak ada PIN."
+      caption: "Pengguna memegang uang dan ponsel. Pengamat hanya melihat status terminal. Kebocoran suara masih perlu diukur."
     }
   ],
 
@@ -283,9 +287,9 @@ window.SonicZK.DATA = {
     },
     {
       num: "02",
-      title: "Tap NFC & Uji Menu 3 Arah Asimetris",
-      goal: "Memindahkan interaksi ke tiga arah spasial (Kiri · Tengah · Kanan) dengan intensitas audio & getaran yang berbeda.",
-      action: "Klik NFC PAD untuk mengaktifkan Mobile 03 dan ATM Screen B. Uji arah Kiri (Tarik Tunai), Tengah (Cek Saldo Privat), dan Kanan (Bayar/Transfer) lalu perhatikan bar intensitas L / C / R.",
+      title: "Tempel, dengar, lalu pilih arah",
+      goal: "Dengarkan rincian di perangkat pribadi. ATM memakai tiga arah. Kafe dan minimarket hanya menawarkan Batal di kiri dan Bayar di kanan.",
+      action: "Pilih skenario dan tekan NFC PAD. Gunakan tombol arah atau panah, lalu Spasi untuk konfirmasi. Di kasir, periksa nama toko dan jumlah sebelum verifikasi.",
       proof: "Menggantikan keypad 12 tombol yang rawan salah tekan dan berat bagi kamera Edge-AI.",
       ctaLabel: "Praktikkan: Tap NFC",
       actionKey: "start-nfc"
@@ -293,8 +297,8 @@ window.SonicZK.DATA = {
     {
       num: "03",
       title: "Uji Privasi Orang Sebelah (1 m)",
-      goal: "Membuktikan suara panduan dan pembacaan saldo tidak bocor ke orang di sebelah.",
-      action: "Beralih ke sudut pandang Orang Sebelah (1 m). Audio bone-conduction langsung 0 dB dan waveform berubah menjadi garis datar.",
+      goal: "Bedakan suara panduan dari informasi yang tampil di terminal. Suara nyata bisa terdengar oleh pengamat.",
+      action: "Beralih ke sudut pandang Orang Sebelah (1 m). Simulasi membisukan panduan dan meratakan grafik suara. Ini belum mengukur kebocoran pada perangkat.",
       proof: "Menjawab dilema aksesibilitas vs privasi (audio shoulder-surfing) pada riset Akanda dkk. (2025).",
       ctaLabel: "Praktikkan: Mode 1 m",
       actionKey: "bystander-mode"
@@ -302,9 +306,9 @@ window.SonicZK.DATA = {
     {
       num: "04",
       title: "Verifikasi Lokal & Kirim Bukti zk-SNARK",
-      goal: "Membuktikan transaksi disetujui tanpa mengirim sidik jari, pola gestur, atau saldo asli ke ATM.",
-      action: "Jalankan Demo Otomatis untuk melihat alur penuh NFC → pilih Kiri (Tarik Tunai) → Tengah (Rp 500.000) → Sidik Jari HP → Screen 04 → Screen 05 & ATM Screen C.",
-      proof: "Inspektor sirkuit menampilkan 192 byte bukti dengan 0 bit data sensitif terekspos.",
+      goal: "Memperagakan persetujuan transaksi tanpa mengirim sidik jari, pola gestur, atau saldo asli ke ATM.",
+      action: "Jalankan Demo Otomatis untuk melihat alur penuh NFC → pilih Kiri (Tarik Tunai) → Tengah (Rp 300.000) → Sidik Jari HP → Screen 04 → Screen 05 & ATM Screen C.",
+      proof: "Ukuran 192 byte adalah parameter ilustratif. Simulasi tidak membuat bukti bank.",
       ctaLabel: "Praktikkan: Demo Otomatis",
       actionKey: "auto-demo"
     },
@@ -328,10 +332,10 @@ window.SonicZK.DATA = {
       color: "#4E3342",
       summary: "Kacamata bone-conduction open-ear, array 3 zona getaran (Kiri / Tengah / Kanan), kamera wide-angle opsional untuk pola gestur singkat, dan tombol saku rahasia (Pocket Clicker).",
       specs: [
-        { k: "Audio Output", v: "Bone-Conduction 3D Binaural (0 dB leak)" },
-        { k: "Navigasi Utama", v: "3 Arah (Kiri · Tengah · Kanan)" },
+        { k: "Audio Output", v: "Konduksi tulang, kebocoran belum diukur" },
+        { k: "Navigasi Utama", v: "ATM tiga arah, kasir dua arah" },
         { k: "Haptik Asimetris", v: "Dominan 100% di sisi pilihan / 15% sisi lawan" },
-        { k: "Fallback Taktil", v: "Pocket Clicker BLE (Pendek–Pendek–Tahan)" },
+        { k: "Fallback Taktil", v: "Tiga titik taktil via Bluetooth ke ponsel" },
         { k: "Opsi BCI Aman", v: "EEG Headband non-invasif (overload gate)" }
       ]
     },
@@ -347,7 +351,7 @@ window.SonicZK.DATA = {
         { k: "Lapis 2 (Fallback)", v: "Pola 3 Gestur (Kiri → Pinch → Kanan)" },
         { k: "Lapis 3 (Gelap)", v: "Pocket Clicker (Pendek → Pendek → Tahan)" },
         { k: "Beban Kamera", v: "0% (Fingerprint) / <30 ms (3 Gestur)" },
-        { k: "Privasi Data", v: "100% lokal di Secure Enclave / TEE" }
+        { k: "Privasi Data", v: "Rancangan penyimpanan di perangkat" }
       ]
     },
     {
@@ -361,8 +365,8 @@ window.SonicZK.DATA = {
         { k: "Protokol Bukti", v: "zk-SNARK (Groth16-style simulation)" },
         { k: "Private Witness", v: "Token Auth Lokal, Saldo Asli, Salt" },
         { k: "Ukuran Bukti", v: "192 byte (konstan, ringkas)" },
-        { k: "Nullifier", v: "Hash unik (contoh: 7B4C…92E1) anti-replay" },
-        { k: "Eksposur Identitas", v: "0 bit biometrik / saldo ke ATM" }
+        { k: "Nullifier", v: "Hash unik (contoh: 7B4C…92E1) untuk simulasi penggunaan tunggal" },
+        { k: "Eksposur Identitas", v: "Biometrik dan saldo tidak disertakan" }
       ]
     },
     {
@@ -411,8 +415,8 @@ window.SonicZK.DATA = {
       system: "SONIC-ZK (Konsep Awal Ini)",
       approach: "Menu spasial 3 arah + Auth adaptif 3 lapis + zk-SNARK",
       tactileFree: "Ya — audio/getaran asimetris Kiri/Tengah/Kanan",
-      noAudioLeak: "Ya — bone-conduction open-ear (0 dB publik)",
-      zeroKnowledge: "Ya — biometrik, pola, & saldo 0 bit bocor",
+      noAudioLeak: "Belum diuji. Kebocoran masih mungkin terjadi.",
+      zeroKnowledge: "Usulan bukti otorisasi, belum divalidasi",
       publicPos: "Ya — tanpa sensor biometrik tambahan di ATM"
     }
   ],

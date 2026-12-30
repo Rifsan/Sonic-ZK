@@ -2406,3 +2406,32 @@
   color: var(--accent-plum);
   z-index: 5;
 }
+
+/* Session choices share the radar direction and haptic levels. */
+.phone-screen.is-privacy .m-wave-stage {margin: .7rem 0; padding: .6rem 0}
+.phone-screen.is-privacy .session-waveform-canvas {height: 62px}
+.phone-directions:not([hidden]) {display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .35rem}
+.phone-directions.is-payment:not([hidden]), .spatial-menu-grid.is-payment {grid-template-columns: repeat(2, minmax(0, 1fr))}
+.phone-directions button {
+  display: grid; align-content: space-between; gap: .5rem; padding: .68rem .32rem; cursor: pointer;
+  color: #fff; background: #231f21; border: 1px solid #53484e; border-radius: 8px; font-size: .8rem; font-weight: 700
+}
+.phone-directions small {color: #e4c7d6; font: 600 .64rem var(--font-mono); letter-spacing: .05em}
+.phone-directions button[aria-pressed=true] {border-color: #e4c7d6; background: #493541}
+.phone-directions button:hover {background: #392932}
+.phone-meter {height: 4px; background: #584952; overflow: hidden; border-radius: 8px}
+.phone-meter i {display:block; background:#8be1c6; height:100%}
+.phone-bill {padding: .65rem; color: #f3eef0; background:#251e23; border-radius: 8px; text-align:center; margin-top:.6rem; font-size:.8rem; line-height:1.55}
+.at-checkout .meter-row:has(#meter-audio-C), .at-checkout .meter-row:has(#meter-haptic-C), .at-checkout #haptic-center {display:none}
+
+.remote-panel {margin-top:.9rem; border-top:1px solid var(--border-default); padding-top:.65rem}
+.remote-keys {display:flex; gap:.35rem; flex-wrap:wrap; margin-top:.5rem}
+.remote-keys button {flex:1; min-height:48px; border-radius:8px; border:1px solid var(--border-default); background:var(--bg-surface); color:var(--text-primary); font-weight:700; font-size:.8rem; cursor:pointer}
+.remote-keys [data-remote]::before {content:""; display:block; width:.46rem; height:.46rem; margin:0 auto .27rem; border-radius:50%; background:currentColor}
+.remote-keys button[aria-pressed=true] {background:var(--accent-plum); color:var(--text-inverse)}
+.remote-keys button:disabled {opacity:.4; cursor:default}
+#remote-confirm {background:var(--accent-emerald);color:var(--text-inverse);padding:0 .55rem}
+.reference-media-frame .sonic-diagram {background:#121112; padding:.5rem}
+.at-checkout .haptic-array {grid-template-columns:repeat(3, minmax(0,1fr))}
+.at-checkout #btn-m03-cancel {margin-top:.25rem}
+.m-private-action-box[hidden] {display:none}

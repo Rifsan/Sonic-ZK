@@ -11,6 +11,9 @@
    ========================================================================== */
 
 import * as THREE from "three";
+import { fitEyewear, fitClicker, fitPhone, phoneScreenCentre, createRig } from "./device-rig.js";
+import { initPractice } from "./practice.js";
+import { buildLocations } from "./locations.js";
 import { GLTFLoader } from "three/addons/loaders/GLTFLoader.js";
 import { OrbitControls } from "three/addons/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
@@ -52,6 +55,13 @@ window.SonicZK = window.SonicZK || {};
   let onStageChangeCb = null;
   let rafId = null;
   let assetsReady = false;
+  let rig, locations, game, keys;
+  let mission = null, phase = "", preset = "iso";
+  const walking = new THREE.Vector3();
+  const destination = new THREE.Vector3();
+  let gait = 0, visualTime = 0;
+  let focusTime = .12, lateral = 0;
+  const isPos = () => mission === 1 || mission === 2;
 
   let anchors = {
     userPos: [-0.30, 0.0, 0.0],
@@ -72,8 +82,11 @@ window.SonicZK = window.SonicZK || {};
 
   /* Camera presets centered on the realistic Tripo ATM interaction */
   const CAM_PRESETS = {
-    iso:       { pos: new THREE.Vector3(-0.62, 1.92, 3.68), target: new THREE.Vector3(-0.14, 1.08, -0.06) },
-    side:      { pos: new THREE.Vector3(-0.04, 1.38, 3.30), target: new THREE.Vector3(-0.06, 1.12, 0.0) },
+    iso:       { pos: new THREE.Vector3(-1.72, 1.78, 3.42), target: new THREE.Vector3(-0.15, 1.07, -0.04) },
+    path:      { pos: new THREE.Vector3(-3.58, 2.44, 3.86), target: new THREE.Vector3(-.89,.93,.09) },
+    counter:   { pos: new THREE.Vector3(-1.87, 1.58, 2.84), target: new THREE.Vector3(.1,.84,0) },
+    detail:    { pos: new THREE.Vector3(.11,1.64,.92), target: new THREE.Vector3(-.13,1.47,.02) },
+    side:      { pos: new THREE.Vector3(-0.04, 1.38, 3.68), target: new THREE.Vector3(-0.06, 1.06, 0.0) },
     user:      { pos: new THREE.Vector3(-1.32, 1.66, 0.96), target: new THREE.Vector3(0.42, 1.28, 0.0) },
     bystander: { pos: new THREE.Vector3(-2.12, 1.72, -1.62), target: new THREE.Vector3(0.08, 1.12, 0.0) }
   };
@@ -204,6 +217,7 @@ window.SonicZK = window.SonicZK || {};
     }
     const tex = new THREE.CanvasTexture(c);
     tex.colorSpace = THREE.SRGBColorSpace;
+    tex.flipY = false;
     return tex;
   }
 
@@ -302,7 +316,7 @@ window.SonicZK = window.SonicZK || {};
     if (!actor || !actor.actions || !actor.actions[clipName]) return;
     const next = actor.actions[clipName];
     if (actor.currentAction === next) {
-      if (resetTime) next.time = 0;
+      if (resetTime) next.reset().play();
       return;
     }
     next.reset();
@@ -346,13 +360,25 @@ window.SonicZK = window.SonicZK || {};
 
   function updateCalloutPositions() {
     if (!overlayLayer || !camera) return;
-    overlayLayer.style.display = showLabels ? "block" : "none";
-    if (!showLabels) return;
+    const visible = showLabels && mission === null && preset !== "detail";
+    overlayLayer.style.display = visible ? "block" : "none";
+    if (!visible) return;
+    const boxes = [];
     calloutEls.forEach(function (item) {
       const v = item.pos.clone().project(camera);
       if (v.z > 1 || v.z < -1) { item.el.style.opacity = "0"; return; }
-      const x = Math.max(82, Math.min(width - 82, (v.x * 0.5 + 0.5) * width));
-      const y = Math.max(30, Math.min(height - 34, (-v.y * 0.5 + 0.5) * height));
+      const w = item.el.offsetWidth, h = item.el.offsetHeight;
+      const x = THREE.MathUtils.clamp((v.x*.5+.5)*width, w/2+5, width-w/2-5);
+      let y = THREE.MathUtils.clamp((.5-v.y*.5)*height, h+6, height-6);
+      if (Math.abs(v.x)>1.1 || Math.abs(v.y)>1.2 || (width<630 && boxes.length>=2)) {
+        item.el.style.opacity = "0";
+        return;
+      }
+      for (const b of boxes) {
+        if (Math.abs(b.x-x)<(b.w+w)/2+4 && Math.abs(b.y-y)<h+5) y=b.y+h+6;
+      }
+      if(y>height-5) {item.el.style.opacity="0";return;}
+      boxes.push({x,y,w});
       item.el.style.opacity = "1";
       item.el.style.transform = "translate(-50%, -100%) translate(" + x.toFixed(1) + "px, " + y.toFixed(1) + "px)";
     });
@@ -362,52 +388,39 @@ window.SonicZK = window.SonicZK || {};
     const up = anchors.userPos;
     const bp = anchors.bystanderPos;
     const ap = anchors.atmPos;
-    const nfc = anchors.nfcPadWorld;
 
     const defs = [
-      { pos: new THREE.Vector3(bp[0] - 0.14, 1.84, bp[2]), title: "ORANG SEBELAH (1,0 m)", sub: "0 dB kebocoran audio", tone: "light" },
-      { pos: new THREE.Vector3(up[0] - 0.26, 1.54, up[2] + 0.18), title: "BONE-CONDUCTION", sub: "Audio spasial privat", tone: "plum" }
+      { pos: new THREE.Vector3(bp[0] - 0.14, 1.84, bp[2]), title: "ORANG SEBELAH (1,0 m)", sub: "Kebocoran belum diukur", tone: "light" },
+      { pos: new THREE.Vector3(up[0] - 0.50, 1.35, up[2] + 0.25), title: "BONE-CONDUCTION", sub: "Audio spasial privat", tone: "plum" }
     ];
 
     if (stage === 1) {
       defs.push({ pos: new THREE.Vector3(ap[0] + 0.08, 2.16, ap[2]), title: "ATM-SMD-04 · SCREEN A", sub: "Siap deteksi NFC", tone: "light" });
     } else if (stage === 2) {
-      defs.push({ pos: new THREE.Vector3(nfc[0] + 0.06, 1.18, nfc[2]), title: "TAP NFC PAD", sub: "Layar ATM terkunci gelap", tone: "dark" });
+      defs.push({ pos: new THREE.Vector3(.44, .78, .28), title: "TAP NFC PAD", sub: "Layar ATM terkunci gelap", tone: "dark" });
       defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN B · PRIVACY", sub: "Input pindah ke perangkat", tone: "dark" });
-    } else if (stage === 3) {
-      defs.push({ pos: new THREE.Vector3(-0.22, 2.34, 0.0), title: "MENU SPASIAL 3 ARAH", sub: "Kiri / Tengah / Kanan", tone: "plum" });
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.22, 2.18, ap[2]), title: "SCREEN B · PRIVACY", sub: "Layar publik gelap", tone: "dark" });
-    } else if (stage === 4) {
-      defs.push({ pos: new THREE.Vector3(-0.22, 2.34, 0.0), title: "PILIH NOMINAL PRIVAT", sub: "Double micro-pinch · Rp 500 rb", tone: "plum" });
+    } else if (stage === 3 || stage === 4) {
+      defs.pop();
     } else if (stage === 5) {
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.18, 2.12, 0.0), title: "BUKTI zk-SNARK (192 B)", sub: "Sidik jari lokal · 0 bit dikirim", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.18, 2.12, 0.0), title: "SIMULASI BUKTI", sub: "Dari ponsel ke terminal", tone: "emerald" });
     } else if (stage === 6) {
       defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.16, ap[2]), title: "SCREEN C · VERIFIED", sub: "Uang keluar di slot dispenser", tone: "emerald" });
     } else {
-      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.18, ap[2]), title: "0 dB BOCOR · SELESAI", sub: "Bystander tidak melihat PIN", tone: "emerald" });
+      defs.push({ pos: new THREE.Vector3(ap[0] + 0.14, 2.18, ap[2]), title: "SESI SELESAI", sub: "Bystander tidak melihat PIN", tone: "emerald" });
     }
     setCallouts(defs);
   }
 
   function updateMenuCards() {
     if (!menuCards.length) return;
-    const isNominal = stage === 4;
-    const defs = isNominal
-      ? [
-          { dir: "left",   dirLabel: "KIRI · 100% L",   title: "Rp 100.000", sub: "Micro-pinch kiri" },
-          { dir: "center", dirLabel: "TENGAH · 100% C", title: "Rp 500.000", sub: "Konfirmasi utama" },
-          { dir: "right",  dirLabel: "KANAN · 100% R",  title: "Rp 1.000.000", sub: "Micro-pinch kanan" }
-        ]
-      : [
-          { dir: "left",   dirLabel: "KIRI · 100% L",   title: "Tarik Tunai", sub: "Getaran Kiri Dominan" },
-          { dir: "center", dirLabel: "TENGAH · 100% C", title: "Cek Saldo",   sub: "Audio Seimbang Privat" },
-          { dir: "right",  dirLabel: "KANAN · 100% R",  title: "Bayar / QR",  sub: "Getaran Kanan Dominan" }
-        ];
+    const options = window.SonicZK.DATA.optionsFor(isPos() ? "payment" : stage===4 ? "amount" : "service");
     menuCards.forEach(function (mesh, idx) {
-      const d = defs[idx];
+      const d = options.find(option => option.dir === ["left","center","right"][idx]);
+      mesh.visible = Boolean(d);
+      if (!d) return;
       const active = d.dir === activeDir;
       if (mesh.material.map) mesh.material.map.dispose();
-      mesh.material.map = makeMenuCardTexture(d.dirLabel, d.title, d.sub, active);
+      mesh.material.map = makeMenuCardTexture(d.dirLabel, d.shortTitle || d.title, active ? "Dipilih" : "Audio spasial", active);
       mesh.material.needsUpdate = true;
       mesh.scale.setScalar(active ? 1.12 : 0.96);
     });
@@ -416,16 +429,23 @@ window.SonicZK = window.SonicZK || {};
   function syncStageVisuals() {
     if (!assetsReady) return;
     const clipName = USER_CLIP_NAMES[stage - 1] || USER_CLIP_NAMES[0];
-    crossFadeActor(userActor, clipName, 0.35, true);
+    rig.restore();
+    if (mission === null) crossFadeActor(userActor, clipName, 0.26, true);
+    else {
+      userActor.mixer.stopAllAction();
+      userActor.currentAction = userActor.actions[clipName];
+      userActor.currentAction.reset().setEffectiveWeight(1).play();
+      userActor.currentName = clipName;
+    }
 
     const byClip = (stage === 3 || stage === 4 || stage === 5 || stage === 7)
       ? "Bystander_Peek"
       : "Bystander_Idle";
     crossFadeActor(bystanderActor, byClip, 0.45, false);
 
-    if (stage === 4) {
+    if (mission === null && stage === 4) {
       activeDir = "center";
-    } else if (stage === 3) {
+    } else if (mission === null && stage === 3) {
       activeDir = "left";
     }
     updateMenuCards();
@@ -490,17 +510,18 @@ window.SonicZK = window.SonicZK || {};
           });
         }
       });
+      const lens = fitEyewear(glassesObj);
       scene.add(glassesObj);
+      rig = createRig(userActor);
 
       // Subtle Edge-AI micro-camera FOV cone pointing forward (+X) from right upper frame hinge!
-      const coneGeo = new THREE.ConeGeometry(0.18, 0.56, 28, 1, true);
-      coneGeo.translate(0, -0.28, 0);
-      coneGeo.rotateZ(Math.PI * 0.36);
+      const coneGeo = new THREE.ConeGeometry(0.083, 1, 28, 1, true);
+      coneGeo.translate(0, -.5, 0);
       fovCone = new THREE.Mesh(
         coneGeo,
-        new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.065, side: THREE.DoubleSide, depthWrite: false })
+        new THREE.MeshBasicMaterial({ color: 0x6ad7ee, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false })
       );
-      fovCone.position.set(0.112, 0.078, 0.065);
+      fovCone.position.copy(lens);
       glassesObj.add(fovCone);
 
       // Attach palm-local Companion Smartphone (built in LeftHand rest-origin space!)
@@ -510,10 +531,11 @@ window.SonicZK = window.SonicZK || {};
           o.castShadow = true;
           if (o.name === "Phone_Screen") {
             phoneScreenMesh = o;
-            o.material = new THREE.MeshStandardMaterial({ map: phoneTextures.light, roughness: 0.12 });
+            o.material = new THREE.MeshBasicMaterial({ map: phoneTextures.light, toneMapped:false, side:THREE.DoubleSide });
           }
         }
       });
+      fitPhone(phoneObj);
       scene.add(phoneObj);
 
       // Attach tactile Pocket Clicker fob (built in Hips rest-origin space at right pocket!)
@@ -521,6 +543,7 @@ window.SonicZK = window.SonicZK || {};
       clickerObj.traverse(function (o) {
         if (o.isMesh) o.castShadow = true;
       });
+      keys = fitClicker(clickerObj);
       scene.add(clickerObj);
 
       // Realistic 4-section Folding White Cane leaning cleanly beside ATM right side panel
@@ -554,12 +577,14 @@ window.SonicZK = window.SonicZK || {};
         }
       });
       scene.add(atmGroup);
+      const pad = atmGroup.getObjectByName("ATM_NFC_Pad");
+      if (pad) pad.material = new THREE.MeshStandardMaterial({color:0x144344,roughness:.4});
 
       // Asymmetric bone-conduction acoustic wave rings (follow Head bone temples!)
       for (let i = 0; i < 2; i++) {
-        const torusGeo = new THREE.TorusGeometry(0.082 + i * 0.055, 0.0042, 10, 32);
-        const wl = new THREE.Mesh(torusGeo, new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.65 }));
-        const wr = new THREE.Mesh(torusGeo, new THREE.MeshBasicMaterial({ color: 0x967486, transparent: true, opacity: 0.65 }));
+        const torusGeo = new THREE.TorusGeometry(0.035 + i * 0.021, 0.002, 10, 32);
+        const wl = new THREE.Mesh(torusGeo, new THREE.MeshBasicMaterial({ color: 0x71e7df, transparent: true, opacity: 0.65 }));
+        const wr = new THREE.Mesh(torusGeo, new THREE.MeshBasicMaterial({ color: 0x71e7df, transparent: true, opacity: 0.65 }));
         scene.add(wl, wr);
         earWavesLeft.push(wl);
         earWavesRight.push(wr);
@@ -567,10 +592,10 @@ window.SonicZK = window.SonicZK || {};
 
       // Floating 3-Way Spatial Menu Cards (raised cleanly above head & ATM cabinet)
       menuCardGroup = new THREE.Group();
-      menuCardGroup.position.set(-0.22, 1.98, 0.0);
+      menuCardGroup.position.set(-0.27, 2.005, 0.0);
       const offsets = [
         new THREE.Vector3(-0.42, -0.02, 0.04),
-        new THREE.Vector3( 0.00,  0.14, 0.00),
+        new THREE.Vector3( 0.00,  0.0, 0.00),
         new THREE.Vector3( 0.42, -0.02, 0.04)
       ];
       offsets.forEach(function (pos) {
@@ -606,27 +631,29 @@ window.SonicZK = window.SonicZK || {};
       scene.add(zkArcLine);
 
       zkOrb = new THREE.Mesh(
-        new THREE.IcosahedronGeometry(0.046, 2),
+        new THREE.IcosahedronGeometry(0.021, 2),
         new THREE.MeshPhysicalMaterial({ color: 0x1F6E53, emissive: 0x1F6E53, emissiveIntensity: 0.9, roughness: 0.12, metalness: 0.1 })
       );
       scene.add(zkOrb);
 
       // Banknotes sliding from measured ATM cash slot -> grasped by user right hand!
       banknoteGroup = new THREE.Group();
-      const billGeo = new THREE.BoxGeometry(0.145, 0.004, 0.072);
+      const billGeo = new THREE.BoxGeometry(.12, .001, .068);
       for (let b = 0; b < 3; b++) {
         const bill = new THREE.Mesh(billGeo, new THREE.MeshStandardMaterial({ color: b % 2 === 0 ? 0x1F6E53 : 0x2E8A68, roughness: 0.52 }));
-        bill.position.set(-b * 0.012, b * 0.005, 0);
-        bill.rotation.z = b * 0.04;
+        bill.position.set(-b * .005, b * .0014, 0);
+        bill.rotation.y = b * .04;
         banknoteGroup.add(bill);
       }
       banknoteGroup.position.set(anchors.cashSlotWorld[0], anchors.cashSlotWorld[1], anchors.cashSlotWorld[2]);
       scene.add(banknoteGroup);
 
       assetsReady = true;
+      applyLocation();
       if (loadingEl) loadingEl.style.display = "none";
       syncStageVisuals();
     }).catch(function (err) {
+      console.error(err);
       if (loadingEl) {
         loadingEl.textContent = "Gagal memuat model 3D (" + (err && err.message ? err.message : "unknown") + "). Buka lewat http://localhost.";
       }
@@ -638,32 +665,64 @@ window.SonicZK = window.SonicZK || {};
      ---------------------------------------------------------------------- */
   function animate() {
     rafId = window.requestAnimationFrame(animate);
-    const dt = Math.min(0.05, clock.getDelta());
-    const t = clock.elapsedTime;
+    const dt = Math.min(.12, clock.getDelta());
+    if (!canvas.getClientRects().length || document.hidden) return;
+    if (isPlaying) visualTime += dt * playbackSpeed;
+    const t = visualTime;
 
     if (assetsReady) {
-      const scaledDt = isPlaying ? dt * playbackSpeed : 0.0;
-      userActor.mixer.update(scaledDt);
+      const scaledDt = isPlaying ? dt * playbackSpeed : 0;
+      rig.restore();
       bystanderActor.mixer.update(scaledDt);
-
-      // Current active clip normalized progress (0..1)
-      const curAct = userActor.currentAction;
-      const dur = (curAct && curAct.getClip()) ? Math.max(0.1, curAct.getClip().duration) : 3.5;
-      if (isPlaying) {
+      let movement = null;
+      if (mission === null) {
+        userActor.mixer.update(scaledDt);
         stageElapsed += scaledDt;
-        if (stageElapsed >= dur) {
-          stageElapsed = 0;
-          stage = stage >= TOTAL_STAGES ? 1 : stage + 1;
-          syncStageVisuals();
-          if (onStageChangeCb) onStageChangeCb(stage);
+        if (stageElapsed >= userActor.currentAction.getClip().duration) {
+          Scene3D.setStage(stage >= TOTAL_STAGES ? 1 : stage+1);
         }
+      } else {
+        const delta = destination.clone().sub(walking);
+        const step = Math.min(delta.length(), 1.15*dt);
+        if (step>0) {
+          walking.addScaledVector(delta.normalize(),step);
+          gait += step/.42*Math.PI*2;
+          movement = {
+            side: Math.abs(delta.z)>.5,
+            swing: Math.sin(gait)*.23*(Math.abs(delta.z)>.5 ? -delta.z : delta.x),
+            lift: Math.cos(gait)*Math.min(1,step/.012)
+          };
+        }
+        userActor.root.position.copy(walking);
+        const clip = userActor.currentAction;
+        const duration = clip.getClip().duration;
+        stageElapsed += dt;
+        const animating = ["tapping","confirm","verifying","taking"].includes(phase);
+        if (phase === "tapping" && walking.distanceTo(destination) > .01) stageElapsed = 0;
+        const rate = phase === "confirm" ? 2.9 : 1.65;
+        if (animating) {
+          const limit = phase==="confirm" ? .78 : .995;
+          clip.time = Math.min(stageElapsed*rate,limit*duration);
+          if (clip.time >= limit*duration) game.clipEnd();
+        } else if (stage===3 || stage===4) {
+          const target = {left:.14, center:.37, right:.608}[activeDir];
+          focusTime = THREE.MathUtils.damp(focusTime,target,10,dt);
+          clip.time = (stage===3 ? focusTime : .015)*duration;
+        } else {
+          clip.time = phase==="collect" ? .02 : phase==="auth" ? .01 : stageElapsed % duration;
+        }
+        userActor.mixer.update(0);
       }
-      const tNorm = Math.max(0, Math.min(1, curAct ? (curAct.time % dur) / dur : stageElapsed / dur));
+      const curAct = userActor.currentAction;
+      const tNorm = curAct.time / curAct.getClip().duration;
+      const shift = mission !== null && stage === 4 ? {left:-.09,center:0,right:.09}[activeDir] : 0;
+      lateral = shift ? THREE.MathUtils.damp(lateral,shift,11,dt) : 0;
+      rig.apply(stage,tNorm,movement,lateral);
       if (progressFill) progressFill.style.width = (tNorm * 100).toFixed(1) + "%";
 
       // Synchronize floating card selection & ear wave direction inside Stage 03 clip!
-      if (stage === 3) {
-        const wantDir = tNorm < 0.25 ? "left" : (tNorm < 0.50 ? "center" : (tNorm < 0.75 ? "right" : "left"));
+      if (mission === null && stage === 3) {
+        const wantDir = tNorm < 0.285 ? "left" : (tNorm < 0.49 ? "center" : (tNorm < 0.71 ? "right" : "left"));
         if (wantDir !== activeDir) {
           activeDir = wantDir;
           updateMenuCards();
@@ -680,8 +739,9 @@ window.SonicZK = window.SonicZK || {};
 
         // Acoustic waves locked cleanly to the exact sculpted BonePod transducers!
         earWavesLeft.forEach(function (m, i) {
-          _tmpV2.set(0.038, 0.053, -0.105).applyQuaternion(headDeltaQ);
+          _tmpV2.set(0.038, 0.053, -0.094).applyQuaternion(headDeltaQ);
           m.position.copy(_tmpV1).add(_tmpV2);
+          m.quaternion.copy(headDeltaQ);
           const showW = stage >= 2;
           m.visible = showW;
           if (!showW) return;
@@ -691,8 +751,9 @@ window.SonicZK = window.SonicZK || {};
           m.material.opacity = (1 - p) * 0.78 * lScale;
         });
         earWavesRight.forEach(function (m, i) {
-          _tmpV2.set(0.038, 0.053, 0.105).applyQuaternion(headDeltaQ);
+          _tmpV2.set(0.038, 0.053, 0.094).applyQuaternion(headDeltaQ);
           m.position.copy(_tmpV1).add(_tmpV2);
+          m.quaternion.copy(headDeltaQ);
           const showW = stage >= 2;
           m.visible = showW;
           if (!showW) return;
@@ -721,9 +782,17 @@ window.SonicZK = window.SonicZK || {};
         clickerObj.quaternion.copy(hipsDeltaQ);
       }
 
+      keys.forEach((key,i)=>{
+        const active = (stage===3 || stage===4) && ["left","center","right"][i]===activeDir;
+        key.material.color.setHex(active ? 0x89ebcc : 0xe2ddd2);
+        key.position.z = active ? .1855 : .1868;
+      });
+      placeCane();
+      const waiting = stage === 1 || (stage === 2 && tNorm < .30);
+      locations.display(phase==="done" ? 2 : phase==="cancel" ? 3 : waiting ? 0 : 1);
       // Dynamic ATM Screen A/B/C & Phone Screen
       if (atmScreenMesh) {
-        const want = stage === 1 ? atmTextures.A : (stage >= 6 ? atmTextures.C : atmTextures.B);
+        const want = waiting ? atmTextures.A : (stage >= 6 ? atmTextures.C : atmTextures.B);
         if (atmScreenMesh.material.map !== want) {
           atmScreenMesh.material.map = want;
           atmScreenMesh.material.needsUpdate = true;
@@ -739,72 +808,58 @@ window.SonicZK = window.SonicZK || {};
 
       // Floating 3-way spatial menu cards & Edge-AI camera cone
       if (menuCardGroup) {
-        const showMenu = (stage === 3 || stage === 4);
+        const showMenu = mission === null && preset !== "detail" && preset !== "user" && (stage === 3 || stage === 4);
         menuCardGroup.visible = showMenu;
         if (showMenu) {
           menuCardGroup.lookAt(camera.position.x, menuCardGroup.position.y, camera.position.z);
         }
       }
-      if (fovCone) fovCone.visible = (stage === 3 || stage === 4);
+      fovCone.visible = stage===3 || stage===4;
+      if (fovCone.visible) rig.pointCone(fovCone);
 
       // NFC Pulse Ring
       if (nfcPulseRing) {
         const p = (t * 0.95) % 1;
-        nfcPulseRing.scale.setScalar(0.85 + p * 1.45);
+        nfcPulseRing.visible = stage<=2;
+        nfcPulseRing.scale.setScalar(.42 + p*.7);
         nfcPulseRing.material.opacity = (1 - p) * (stage === 2 ? 0.95 : 0.4);
         nfcPulseRing.material.color.setHex(stage >= 2 ? 0x1F6E53 : 0x4E3342);
       }
 
       // Zero-Knowledge Proof 192 B Packet Arc (Stage 5)
       if (zkOrb && zkArcLine) {
-        const showZk = stage === 5;
+        const showZk = stage === 5 && tNorm >= .72 && tNorm < .98;
         zkOrb.visible = showZk;
         zkArcLine.visible = showZk;
         if (showZk) {
-          zkOrb.position.copy(zkCurve.getPoint((t * 0.65) % 1));
-          zkOrb.rotation.y += dt * 3;
+          zkCurve.v0.copy(phoneObj.localToWorld(phoneScreenCentre.clone()));
+          zkCurve.v1.set(.14,1.46,0);
+          zkCurve.v2.set(.345,isPos() ? 1.27 : 1.51,0);
+          zkArcLine.geometry.setFromPoints(zkCurve.getPoints(36));
+          zkArcLine.computeLineDistances();
+          zkOrb.position.copy(zkCurve.getPoint((tNorm-.72)/.26));
+          zkOrb.rotation.y += scaledDt * 3;
         }
       }
 
-      // Banknotes synchronized with Stage 6 clip & held in Stage 7!
-      if (banknoteGroup) {
-        if (stage === 6) {
-          banknoteGroup.visible = true;
-          const grabT = anchors.cashGrabNormTime || 0.52;
-          const slideT = anchors.cashSlideEndNormTime || 0.42;
-          if (tNorm < grabT) {
-            const p = Math.min(1, tNorm / slideT);
-            banknoteGroup.position.set(
-              anchors.cashSlotWorld[0] + (anchors.cashOutWorld[0] - anchors.cashSlotWorld[0]) * p,
-              anchors.cashSlotWorld[1] + (anchors.cashOutWorld[1] - anchors.cashSlotWorld[1]) * p,
-              anchors.cashSlotWorld[2]
-            );
-            banknoteGroup.rotation.set(0, 0, 0);
-          } else if (userActor.bones.rightHand) {
-            userActor.bones.rightHand.getWorldPosition(_tmpV1);
-            userActor.bones.rightHand.getWorldQuaternion(_tmpQ1);
-            const rHandDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.rightHand);
-            _tmpV2.set(0.01, -0.015, 0.068).applyQuaternion(rHandDeltaQ);
-            banknoteGroup.position.copy(_tmpV1).add(_tmpV2);
-            banknoteGroup.quaternion.copy(rHandDeltaQ);
-          }
-        } else if (stage === 7 && userActor.bones.rightHand) {
-          banknoteGroup.visible = true;
-          userActor.bones.rightHand.getWorldPosition(_tmpV1);
-          userActor.bones.rightHand.getWorldQuaternion(_tmpQ1);
-          const rHandDeltaQ = _tmpQ2.copy(_tmpQ1).multiply(userActor.restQInv.rightHand);
-          _tmpV2.set(0.01, -0.015, 0.068).applyQuaternion(rHandDeltaQ);
-          banknoteGroup.position.copy(_tmpV1).add(_tmpV2);
-          banknoteGroup.quaternion.copy(rHandDeltaQ);
-        } else {
-          banknoteGroup.visible = false;
-        }
+      // The centre of the grip follows the finger pads. Ease the note into
+      // the grip instead of snapping from the slot to a static wrist offset.
+      banknoteGroup.visible = !isPos() && (stage === 6 || stage === 7) && phase !== "collect";
+      if (banknoteGroup.visible) {
+        const elapsed = stage===7 ? 1 : tNorm;
+        const slide = Math.min(1,elapsed / anchors.cashSlideEndNormTime);
+        const grip = THREE.MathUtils.smoothstep(elapsed,anchors.cashGrabNormTime,anchors.cashGrabNormTime+.085);
+        const hold = rig.index.getWorldPosition(_tmpV1).lerp(rig.thumb.getWorldPosition(_tmpV2),.5);
+        const q = userActor.bones.rightHand.getWorldQuaternion(_tmpQ1).multiply(userActor.restQInv.rightHand);
+        banknoteGroup.position.fromArray(anchors.cashSlotWorld).lerp(_tmpV2.fromArray(anchors.cashOutWorld),slide).lerp(hold,grip);
+        banknoteGroup.quaternion.identity().slerp(q,grip);
       }
     }
 
     if (camLerpTarget) {
-      camera.position.lerp(camLerpTarget.pos, 0.08);
-      controls.target.lerp(camLerpTarget.target, 0.08);
+      const progress = 1-Math.exp(-10*dt);
+      camera.position.lerp(camLerpTarget.pos, progress);
+      controls.target.lerp(camLerpTarget.target, progress);
       if (camera.position.distanceTo(camLerpTarget.pos) < 0.03) camLerpTarget = null;
     }
     controls.update();
@@ -813,12 +868,108 @@ window.SonicZK = window.SonicZK || {};
     updateCalloutPositions();
   }
 
+  function cameraPose(name) {
+    if (phase === "walk") {
+      if (name === "detail") return {pos:new THREE.Vector3(-1.32,1.36,1.55),target:walking.clone().add(new THREE.Vector3(0,1,0))};
+      if (name === "side") return {pos:new THREE.Vector3(-.65,1.56,4.94), target:new THREE.Vector3(-.62,.94,0)};
+      if (name === "bystander") return {pos:new THREE.Vector3(-3.63,2.29,-3.81), target:new THREE.Vector3(-.89,.93,0)};
+      if (name === "user") return {pos:new THREE.Vector3(-3.45,1.75,.55),target:new THREE.Vector3(-.5,.9,0)};
+      return CAM_PRESETS.path;
+    }
+    if (name === "iso" && isPos()) return CAM_PRESETS.counter;
+    if (name !== "detail") return CAM_PRESETS[name] || CAM_PRESETS.iso;
+    const pair = {
+      1:[[.13,1.65,.445],[-.24,1.59,.02]],
+      2:[[-.15,1.28,.51],[.052,.97,0]],
+      5:[[-.32,1.55,-.48],[-.02,1.21,-.04]],
+      6:[[-.24,1.26,.66],[.06,1,.02]],
+      7:[[-.24,1.24,.64],[-.22,1,.12]]
+    }[stage];
+    return pair ? {pos:new THREE.Vector3(...pair[0]),target:new THREE.Vector3(...pair[1])} : CAM_PRESETS.detail;
+  }
+
+  function applyLocation() {
+    locations.switchTo(mission);
+    if (!assetsReady) return;
+    atmGroup.visible = !isPos();
+    bystanderActor.root.visible = mission === null;
+    distLineObj.visible = mission === null;
+    userActor.root.position.fromArray(anchors.userPos);
+    if (mission!==null) userActor.root.position.copy(walking);
+    whiteCaneObj.position.fromArray(anchors.whiteCanePos);
+    whiteCaneObj.rotation.set(...anchors.whiteCaneRotEuler);
+  }
+
+  function placeCane() {
+    if (mission === null) return;
+    if (phase==="walk" || (phase==="tap" && walking.distanceTo(destination)>.001)) {
+      const hand = userActor.bones.rightHand.getWorldPosition(new THREE.Vector3());
+      hand.add(new THREE.Vector3(.045,-.055,-.018));
+      const sweep = Math.sin(gait)*.38;
+      const reach = Math.sqrt(Math.max(0,1.08*1.08-hand.y*hand.y));
+      whiteCaneObj.position.set(hand.x+reach*Math.cos(sweep),0,hand.z+reach*Math.sin(sweep));
+      const dir = hand.sub(whiteCaneObj.position).normalize();
+      whiteCaneObj.quaternion.setFromUnitVectors(new THREE.Vector3(0,1,0),dir);
+    } else {
+      const parked = isPos() ? [-.068,0,.62] : anchors.whiteCanePos;
+      const rot = isPos() ? [-.035,0,-.098] : anchors.whiteCaneRotEuler;
+      whiteCaneObj.position.lerp(_tmpV1.fromArray(parked),.17);
+      whiteCaneObj.quaternion.slerp(_tmpQ1.setFromEuler(new THREE.Euler(...rot)),.17);
+    }
+  }
+
+  const practiceView = {
+    start(i, distance, lane) {
+      phase = "walk";
+      mission = i;
+      this.walk(distance,lane);
+      gait = 0;
+      walking.copy(destination);
+      applyLocation();
+      playbackSpeed = 1;
+      isPlaying = true;
+      resize();
+      document.querySelector('[data-3d-cam="iso"]').click();
+    },
+    walk(distance,lane) {
+      destination.fromArray(anchors.userPos).add(new THREE.Vector3(-.42*distance,0,.42*lane));
+    },
+    focus(dir) {
+      activeDir = dir;
+    },
+    pose(n,next,dir) {
+      phase = next;
+      resize();
+      activeDir = dir;
+      Scene3D.setStage(n);
+      if (phase==="tap" || phase==="cancel") {
+        if (phase==="cancel") this.walk(0,0);
+        document.querySelector('[data-3d-cam="iso"]').click();
+      }
+    },
+    demo() {
+      mission = null;
+      phase = "";
+      applyLocation();
+      resize();
+      document.querySelector('[data-3d-cam="iso"]').click();
+      playbackSpeed = elSpeed();
+      Scene3D.setStage(1);
+      isPlaying = document.getElementById("btn-3d-play").getAttribute("aria-pressed")==="true";
+    }
+  };
+
+  function elSpeed() {
+    return document.getElementById("btn-3d-speed").getAttribute("aria-pressed")==="true" ? .5 : 1;
+  }
+
   function resize() {
     if (!canvas || !renderer || !camera) return;
     const rect = canvas.getBoundingClientRect();
     if (rect.width === 0 || rect.height === 0) return;
     width = rect.width; height = rect.height;
     camera.aspect = width / height;
+    camera.fov = Math.max(36, 2*Math.atan((phase==="walk" ? .45 : .35) / camera.aspect) * 180/Math.PI);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
   }
@@ -852,7 +1003,7 @@ window.SonicZK = window.SonicZK || {};
       controls.enableDamping = true;
       controls.dampingFactor = 0.06;
       controls.maxPolarAngle = Math.PI * 0.49;
-      controls.minDistance = 1.6;
+      controls.minDistance = .38;
       controls.maxDistance = 8.5;
       controls.addEventListener("start", function () { camLerpTarget = null; });
 
@@ -861,7 +1012,7 @@ window.SonicZK = window.SonicZK || {};
       const key = new THREE.DirectionalLight(0xFFF8F0, 1.85);
       key.position.set(2.4, 4.6, 3.2);
       key.castShadow = true;
-      key.shadow.mapSize.set(2048, 2048);
+      key.shadow.mapSize.set(1024, 1024);
       const s = 3.2;
       key.shadow.camera.left = -s; key.shadow.camera.right = s;
       key.shadow.camera.top = s; key.shadow.camera.bottom = -s;
@@ -893,6 +1044,10 @@ window.SonicZK = window.SonicZK || {};
       atmTextures = { A: makeAtmTexture("A"), B: makeAtmTexture("B"), C: makeAtmTexture("C") };
       phoneTextures = { light: makePhoneTexture("light"), dark: makePhoneTexture("dark"), auth: makePhoneTexture("auth") };
 
+      locations = buildLocations(scene);
+      locations.switchTo(null);
+      game = initPractice(practiceView);
+      new ResizeObserver(resize).observe(canvas);
       createCalloutLayer();
       resize();
       loadAllAssets();
@@ -908,6 +1063,7 @@ window.SonicZK = window.SonicZK || {};
       stage = Math.max(1, Math.min(TOTAL_STAGES, Number(n) || 1));
       stageElapsed = 0;
       syncStageVisuals();
+      if (preset === "detail") Scene3D.setCamera("detail");
       if (onStageChangeCb) onStageChangeCb(stage);
     },
 
@@ -920,14 +1076,22 @@ window.SonicZK = window.SonicZK || {};
       }
     },
 
-    setCamera: function (preset) {
-      const p = CAM_PRESETS[preset] || CAM_PRESETS.iso;
-      camLerpTarget = { pos: p.pos.clone(), target: p.target.clone() };
+    startMission: function (index) { game.start(index); },
+
+    setCamera: function (name) {
+      preset = name;
+      const p = cameraPose(name);
+      if (phase === "walk" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        camLerpTarget = null;
+        camera.position.copy(p.pos);
+        controls.target.copy(p.target);
+        controls.update();
+      } else camLerpTarget = { pos: p.pos.clone(), target: p.target.clone() };
     },
 
     zoomBy: function (delta) {
       const dir = new THREE.Vector3().subVectors(camera.position, controls.target).normalize();
-      const nextDist = Math.max(1.6, Math.min(8.5, camera.position.distanceTo(controls.target) + delta));
+      const nextDist = Math.max(.38, Math.min(8.5, camera.position.distanceTo(controls.target) + delta));
       camLerpTarget = { pos: controls.target.clone().addScaledVector(dir, nextDist), target: controls.target.clone() };
     },
 
@@ -955,7 +1119,9 @@ window.SonicZK = window.SonicZK || {};
       g.fillRect(0, out.height - barH, out.width, barH);
       g.fillStyle = "#F7F3EE";
       g.font = "700 " + Math.round(barH * 0.38) + "px ui-monospace, Consolas, monospace";
-      g.fillText("SONIC-ZK (EARLY CONCEPT) · TAHAP 0" + stage + " / 0" + TOTAL_STAGES + " · TRIPO 3D PRACTICE DEMO", 22, out.height - barH * 0.36);
+      const caption = mission === null ? "Peragaan ATM · Tahap " + stage + " / " + TOTAL_STAGES
+        : document.getElementById("mission-title").textContent + " · " + document.getElementById("mission-step").textContent;
+      g.fillText("SONIC-ZK · " + caption, 22, out.height - barH * 0.36, out.width - 44);
 
       const link = document.createElement("a");
       link.download = "sonic-zk-demo-3d-tahap-0" + stage + ".png";

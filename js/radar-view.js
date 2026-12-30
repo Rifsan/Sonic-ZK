@@ -63,22 +63,24 @@ window.SonicZK = window.SonicZK || {};
     ctx.fillRect(0, 0, width, height);
 
     const radius = Math.min(width * 0.43, height * 0.62);
-    const items = menuPhase === "amount"
-      ? (window.SonicZK.DATA && window.SonicZK.DATA.AMOUNT_OPTIONS) || []
-      : (window.SonicZK.DATA && window.SonicZK.DATA.SPATIAL_MENU) || [];
+    const items = window.SonicZK.DATA.optionsFor(menuPhase);
+    const isPayment = menuPhase === "payment";
 
     const activeOpt = items.find(function (i) { return i.dir === activeDir; }) || items[1];
     const audioProfile = activeOpt ? activeOpt.audio : [30, 100, 30];
 
     // Draw 3 spatial sectors (Left, Center, Right)
-    const sectors = [
+    const sectors = isPayment ? [
+      { dir: "left", a0: Math.PI * 1.05, a1: Math.PI * 1.50, mid: Math.PI * 1.275, idx: 0 },
+      { dir: "right", a0: Math.PI * 1.50, a1: Math.PI * 1.95, mid: Math.PI * 1.725, idx: 2 }
+    ] : [
       { dir: "left",   a0: Math.PI * 1.05, a1: Math.PI * 1.35, mid: Math.PI * 1.20, idx: 0 },
       { dir: "center", a0: Math.PI * 1.35, a1: Math.PI * 1.65, mid: Math.PI * 1.50, idx: 1 },
       { dir: "right",  a0: Math.PI * 1.65, a1: Math.PI * 1.95, mid: Math.PI * 1.80, idx: 2 }
     ];
 
     sectors.forEach(function (sec) {
-      const opt = items[sec.idx];
+      const opt = items.find(item => item.dir === sec.dir);
       const intensity = perspective === "bystander" ? 0.08 : (audioProfile[sec.idx] / 100);
       const isSelected = sec.dir === activeDir;
 
@@ -118,7 +120,7 @@ window.SonicZK = window.SonicZK || {};
       if (perspective === "bystander") {
         ctx.fillStyle = "rgba(184, 172, 178, 0.35)";
         ctx.font = "700 10px ui-monospace, Consolas, monospace";
-        ctx.fillText("0 dB", lx, ly);
+        ctx.fillText("—", lx, ly);
       } else if (eyesFree) {
         ctx.fillStyle = isSelected ? "#FFFFFF" : "#9F969A";
         ctx.font = "700 10px ui-monospace, Consolas, monospace";
@@ -168,14 +170,14 @@ window.SonicZK = window.SonicZK || {};
     ctx.font = "600 10px ui-monospace, Consolas, monospace";
     ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#E4C7D6";
     const statusText = perspective === "bystander"
-      ? "MODE PUBLIK (1 m): AUDIO & GETARAN TIDAK TERDETEKSI (0 dB)"
-      : "SPASIAL " + activeDir.toUpperCase() + " · L " + audioProfile[0] + "% · C " + audioProfile[1] + "% · R " + audioProfile[2] + "%";
+      ? "SIMULASI PENGAMAT · PANDUAN DIBISUKAN"
+      : "SPASIAL " + activeDir.toUpperCase() + " · L " + audioProfile[0] + (isPayment ? "%" : "% · C " + audioProfile[1] + "%") + " · R " + audioProfile[2] + "%";
     ctx.fillText(statusText, 12, 16);
 
     // Bystander marker bottom right
     ctx.textAlign = "right";
     ctx.fillStyle = perspective === "bystander" ? "#FCA5A5" : "#9F969A";
-    ctx.fillText("PUBLIK 1,0 m · 0 dB LEAK", width - 12, height - 10);
+    ctx.fillText("PUBLIK 1,0 m · BELUM DIUKUR", width - 12, height - 10);
 
     rafId = window.requestAnimationFrame(drawFrame);
   }
@@ -226,7 +228,7 @@ window.SonicZK = window.SonicZK || {};
         const rect = canvas.getBoundingClientRect();
         const x = e.clientX - rect.left;
         const rel = x / rect.width;
-        const dir = rel < 0.34 ? "left" : (rel > 0.66 ? "right" : "center");
+        const dir = menuPhase === "payment" ? (rel < 0.5 ? "left" : "right") : rel < 0.34 ? "left" : (rel > 0.66 ? "right" : "center");
         onSectorSelect(dir);
       });
 

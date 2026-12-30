@@ -1,0 +1,73 @@
+.playbar {
+  display:flex; align-items:center; gap:.45rem; flex-wrap:wrap;
+  padding:.85rem 1rem; background:var(--bg-surface-blush); border-bottom:1px solid var(--border-default)
+}
+.playbar .btn {min-height:42px; font-size:.84rem}
+.playbar .btn[aria-pressed=true] {background:var(--accent-plum); color:var(--text-inverse)}
+.playbar-label, #mission-count, .practice-top {font:700 .72rem var(--font-mono); text-transform:uppercase; letter-spacing:.05em}
+.playbar-label {padding-left:1rem; border-left:1px solid var(--border-default); margin:0 .5rem}
+#mission-count {margin-left:auto; color:var(--accent-emerald)}
+.playbar .completed::after {content:" ✓"}
+.in-game :is(.scene3d-stage-bar,.scene3d-caption-bar,.scene3d-progress,#btn-3d-play,#btn-3d-speed,#btn-3d-labels) {display:none}
+.in-game .practice-layout {display:grid; grid-template-columns:minmax(0,1fr) minmax(330px, 30%)}
+.in-game .scene3d-canvas {height:100%; min-height:490px; position:absolute; inset:0}
+.scene3d-canvas {display:block}
+.practice {
+  padding:1.3rem; background:#271c24; color:#fff7f2;
+  display:flex; flex-direction:column; gap:.8rem; min-height:510px
+}
+.practice[hidden] {display:none}
+.practice-top,.practice-tools {display:flex; justify-content:space-between; align-items:center; gap:.5rem; color:#e6c8d7}
+.practice button {
+  color:inherit; font-size:.84rem; font-weight:650; border:1px solid #866b7a;
+  background:#392933; padding:.55rem .75rem; min-height:44px; border-radius:7px; cursor:pointer
+}
+.practice-top button {border:0; background:transparent; padding:0 .35rem; text-decoration:underline}
+.practice-tools button {flex:1}
+.practice h2 {font-size:1.5rem; margin:0; line-height:1.13; letter-spacing:-.02em}
+.practice p {margin:0; font-size:.92rem; color:#eddee6; line-height:1.5}
+.practice .key-guide {font-size:.76rem; line-height:1.55; color:#d6bdcb}
+#mission-hint {font-size:.9rem; border-left:3px solid #8eddc8; background:#382832; padding:.72rem; line-height:1.5}
+#mission-options {display:grid; grid-auto-columns:minmax(0,1fr); grid-auto-flow:column; gap:.35rem; margin-top:auto}
+#mission-options[data-walk=true] {grid-template-columns:repeat(3,1fr); grid-auto-flow:row}
+#mission-options [data-move=up] {grid-column:2}
+#mission-options [data-move=left] {grid-column:1}
+#mission-options button {padding:.55rem .22rem; line-height:1.3; font-size:.8rem; overflow-wrap:anywhere}
+#mission-options small {display:block; font:700 .65rem var(--font-mono); margin-bottom:.35rem; color:#edcede}
+#mission-options button[aria-pressed=true],.practice button:hover {background:#5b4151; border-color:#f4d7e7}
+#mission-action {background:#a6ebd9; border-color:#a6ebd9; font-size:.96rem; color:#172e27; min-height:48px}
+#mission-action:disabled {cursor:default; opacity:.74}
+.practice button:focus-visible,.phone-directions button:focus-visible {outline:3px solid #f8c766; outline-offset:2px}
+@media(max-width:840px){
+  .in-game .practice-layout {display:flex; flex-direction:column}
+  .in-game .scene3d-canvas {position:static; height:clamp(226px,36vh,340px); min-height:0}
+  .practice {min-height:0; padding:1rem; gap:.58rem}
+  .in-game .scene3d-toolbar {order:3}
+  .in-game {display:flex; flex-direction:column}
+  .playbar {gap:.35rem; padding:.65rem}
+  .playbar-label {display:none}
+  .playbar .btn {flex:1 1 38%; padding:.45rem}
+  #mission-count {text-align:center; margin:auto}
+  .topbar {position:relative}
+  .dual-device-stage, .workbench-grid, .sim-bottom-grid, .sim-toolbar {grid-template-columns:minmax(0,1fr)}
+  .device-column,.card,.brand,.sim-toolbar > *, .workbench-grid > * {min-width:0}
+  .brand {flex-shrink:1}
+  .screen-pills {max-width:100%; flex-wrap:wrap}
+  .screen-pill {padding:.35rem .45rem}
+  .topbar-inner {gap:.65rem}
+  .nav-tabs {order:3; flex-basis:100%}
+  .nav-tab {flex-shrink:0}
+  .atm-screen, .atm-shell, .mini-stat, .control-label {overflow-wrap:anywhere}
+  .mini-stat-v {white-space:normal}
+  .practice-layout {scroll-margin-top:.5rem}
+}
+
+
+.payload-compare > *, .constraint-meta {min-width:0; overflow-wrap:anywhere}
+.payload-compare .code-block {max-width:100%; white-space:pre-wrap; overflow-wrap:anywhere}
+@media(max-width:480px) {
+  .constraint-row {align-items:flex-start; flex-wrap:wrap}
+  .constraint-name, .constraint-expr {white-space:normal;overflow-wrap:anywhere}
+  .payload-compare {grid-template-columns:minmax(0,1fr)}
+  .sim-bottom-grid .card-header {flex-wrap:wrap}
+}

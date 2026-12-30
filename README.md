@@ -1,41 +1,55 @@
-# SONIC-ZK (Early Concept)
+# SONIC-ZK
 
-Purwarupa **konsep awal (*early concept*)** berbentuk simulasi aplikasi web interaktif untuk **SONIC-ZK** (*Screenless Acoustic-AR & Zero-Knowledge Payments*). Aplikasi ini menggabungkan **menu spasial 3 arah asimetris** (Kiri · Tengah · Kanan), **autentikasi lokal adaptif 3 lapis** (Sidik Jari HP, Pola 3 Gestur Rahasia, dan Tombol Saku Rahasia), **bukti kriptografis Zero-Knowledge (`192 byte`)**, serta **peraga 3D WebGL PBR** berbasis Three.js dan aset `.glb` hasil Blender 5.1.
+Purwarupa web untuk mempelajari transaksi mandiri pengguna tunanetra. Alurnya mengikuti dokumen SONIC melalui lima langkah, yaitu tempel, dengar, pilih, verifikasi, dan otorisasi.
 
-- **Demo Langsung (GitHub Pages):** https://rifsan.github.io/Sonic-ZK/
-- **Repositori:** https://github.com/Rifsan/Sonic-ZK
+## Menjalankan proyek
 
-## Pembaruan Utama (Diskusi Tim)
+Jalankan dari direktori proyek dengan Python 3, lalu buka [aplikasi lokal](http://127.0.0.1:8765/) di browser yang mendukung WebGL 2.
 
-1. **Menu Spasial 3 Arah Asimetris (Menggantikan Keypad 12 Tombol)**
-   - **Kiri (Audio & Getaran Kiri Dominan 100% / 15%):** *Tarik Tunai* → dilanjutkan pilihan nominal 3 arah (`Rp 100.000` · `Rp 500.000` · `Rp 1.000.000`).
-   - **Tengah (Audio & Getaran Tengah Dominan):** *Cek Saldo Privat* (dibacakan lewat *bone-conduction*, layar ATM tetap gelap).
-   - **Kanan (Audio & Getaran Kanan Dominan):** *Bayar / Transfer*.
-2. **Autentikasi Adaptif 3 Lapis (Ringan Tanpa Beban Kamera)**
-   - **Lapis 1 (Utama):** *Phone Fingerprint* — memakai sensor **Kapasitif** (listrik statis) atau **Ultrasonik** (gelombang getaran) bawaan smartphone sehingga **0% beban kamera** dan bebas *skimming* perangkat publik.
-   - **Lapis 2 (Fallback HP tanpa sidik jari):** *Secret Gesture Pattern* — cukup 3 gestur ringan (`Kiri → Pinch → Kanan`).
-   - **Lapis 3 (Fallback kondisi gelap / tanpa kamera):** *Pocket Clicker Sequence* — urutan klik tombol saku (`Pendek → Pendek → Tahan`).
-3. **Visualisasi WebGL 3D PBR (`Demo 3D`)**
-   - Menggunakan **Three.js v0.170.0** lokal + karakter 3D asli ter-rig yang diekspor dari aset lokal Anda (`assets/models/user-human.glb` dan `assets/models/bystander-human.glb`) + aset industri *beveled* hasil **Blender 5.1** (`atm-kiosk.glb`, `smart-glasses.glb`, `smartphone.glb`).
-   - Tanpa geometri kotak-kotak sederhana: layar ATM dan smartphone memakai *CanvasTexture* dinamis (`Screen A / B / C`), kacamata *bone-conduction* menempel pada tulang kepala, animasi *quaternion* lengan melakukan tap NFC dan gestur ke 3 kartu menu melayang, serta pencairan uang kertas dari slot ATM.
-
-## Batasan Konsep Awal
-
-| Komponen | Simulasi Browser (Saat Ini) | Tahap Implementasi Lanjutan |
-| :--- | :--- | :--- |
-| **Audio & Getaran Asimetris** | Web Audio stereo panning + bar intensitas L/C/R + `speechSynthesis` | Transduser *bone-conduction* & aktuator haptik multi-kanal fisik |
-| **Biometrik & Fallback** | Simulasi sensor Kapasitif/Ultrasonik, pola 3 gestur, & *Pocket Clicker* | *BiometricPrompt* TEE nyata, Edge-AI NPU smartphone, & hardware BLE |
-| **Zero-Knowledge Proof** | Simulasi 3 *constraint* berbasis SHA-256 (`192 byte`, `0 bit` bocor) | Sirkuit Groth16 / PLONK nyata & verifier *on-chain* |
-| **Terminal ATM & NFC** | Layar virtual Screen A / B / C & *nonce* lokal | NFC ISO/IEC 14443 / BLE fallback pada ATM/POS fisik |
-
-## Menjalankan Secara Lokal
-
-> **Catatan:** Karena tab **Demo 3D** memuat model `.glb` dan modul ES Three.js, jalankan melalui server HTTP lokal (bukan double-click `file://`):
-
-```bash
-python -m http.server 8765
+```shell
+python -m http.server 8765 --bind 127.0.0.1
 ```
-Lalu buka `http://localhost:8765/`.
+
+Gunakan Ctrl+C untuk menghentikan server. Three.js dan model berada di direktori lokal. Modul ES dan berkas GLB memerlukan HTTP ketika membuka versi sumber.
+
+## Simulasi transaksi
+
+Pilih skenario sebelum menekan NFC PAD. Ikuti panduan melalui suara, teks, atau pembaca layar. Gunakan headphone untuk membedakan arah suara. Ketersediaan suara bahasa Indonesia bergantung pada browser dan sistem operasi.
+
+| Skenario | Kiri | Tengah | Kanan |
+| --- | --- | --- | --- |
+| Layanan ATM | Tarik tunai | Cek saldo privat | Bayar atau transfer |
+| Nominal ATM | Rp 100.000 | Rp 300.000 | Rp 500.000 |
+| Kopi Senja | Batal | — | Bayar Rp 45.000 |
+| Segar Mart | Batal | — | Bayar Rp 128.500 |
+
+- Di kasir, tagihan berasal dari terminal. Pilih Bayar untuk membuka verifikasi. Tombol Batal di ponsel mengakhiri sesi tanpa debit. Pada radar dan tombol saku, pilih arah lalu konfirmasikan.
+- Di ATM, cek saldo hanya membacakan jumlah pada perangkat pribadi. Tarik tunai dan transfer memiliki hasil akhir berbeda.
+- Layar 02 menyediakan simulasi sidik jari, pola gestur, serta ketukan tombol saku. Tombol tiga arah di bawah radar meniru navigasi taktil melalui Bluetooth.
+- Skenario saldo kurang memakai tagihan uji Rp 2.500.000. Saldo awal Rp 1.250.000 dapat dipulihkan terpisah dari reset sesi.
+- Tab Arsitektur memuat tiga diagram dari SONIC untuk gestur, otorisasi dan tombol saku.
+
+## Permainan 3D
+
+Pilih **Main 3D** dari simulasi atau buka **Simulasi 3D** dan pilih ATM, Kafe, atau Minimarket. Ikuti petunjuk untuk mencapai jalur, maju empat langkah, dan mendekati terminal. Pilih nominal Rp 300.000 pada misi ATM, kemudian ambil uang. Di kedua kasir, periksa nama toko dan tagihan sebelum membayar. Gunakan tombol layar atau keyboard.
+
+| Kontrol | Fungsi |
+| --- | --- |
+| Panah atau WASD | Bergerak, memilih arah, atau memilih tengah dengan atas dan bawah |
+| Spasi | Melakukan aksi utama, mencubit, atau mengonfirmasi |
+| R | Mendengarkan ulang tujuan dan petunjuk |
+| Esc | Membatalkan sesi sebelum persetujuan |
+| Peragaan ATM | Menampilkan tujuh tahap otomatis dengan jeda, pengaturan kecepatan, serta kamera Detail alat |
+
+Misi menggunakan progres tersendiri selama halaman dibuka. Saldo dan Audit ZK di tab Simulasi tetap terpisah. Verifikasi permainan memakai adegan sidik jari. Pilihan verifikasi lain tersedia di simulasi transaksi.
+
+## Implementasi dan batasan
+
+- `js/device-rig.js` menyesuaikan posisi kacamata, manset, tangan, ponsel, dan tiga titik taktil saat ditampilkan. Koreksi gerak sendi memakai IK dua tulang. Model GLB asli tetap tersimpan.
+- `js/scene3d.js` memutar tujuh klip, menyelaraskan gerak dengan aksesori dan kamera, lalu menampilkan lingkungan dari `js/locations.js`. Urutan misi dan masukan pemain ada di `js/practice.js`.
+- Pengguna memberikan masukan lewat keyboard, layar sentuh, atau penunjuk. Gambar kamera, grafik getaran, biometrik, NFC, Bluetooth, EEG, serta pemrosesan lokal merupakan peragaan. Aplikasi tidak meminta sidik jari atau rekaman kamera.
+- Pemeriksaan otorisasi di browser memakai data fiktif. Angka 192 byte merupakan ilustrasi. Belum ada implementasi bukti ZK produksi, integrasi bank, audit keamanan, atau uji kegunaan bersama pengguna tunanetra.
+- Mode pengamat membisukan panduan. Kebocoran audio perangkat konduksi tulang masih harus diukur. Arah menu di latihan tetap agar mudah dipelajari.
 
 ## Referensi Utama
 
