@@ -79,8 +79,8 @@ window.SonicZK = window.SonicZK || {};
     try {
       if (!("speechSynthesis" in window)) return;
       window.speechSynthesis.cancel();
-      // Read local amounts as rupiah instead of spelling the currency symbol.
-      const spoken = text.replace(/\bRp\s+(\d+(?:,\d{3})*)/g, "$1 rupiah");
+      // Browser speechSynthesis already speaks "$30" and "$4.50" naturally as dollars.
+      const spoken = text;
       const utter = new SpeechSynthesisUtterance(spoken);
       const voices = window.speechSynthesis.getVoices();
       const voice = voices.find(v => /^en-US$/i.test(v.lang)) ||

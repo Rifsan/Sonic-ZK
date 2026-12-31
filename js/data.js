@@ -7,7 +7,7 @@ window.SonicZK = window.SonicZK || {};
 
 window.SonicZK.DATA = {
   DEFAULT_WALLET: {
-    privateBalance: 1250000,
+    privateBalance: 125,
     didCommitment: "did:zk:0x94a7...e31f",
     salt: "sonic-zk-vault-salt-v1"
   },
@@ -134,26 +134,26 @@ window.SonicZK.DATA = {
   /* Reused 3-Way Spatial Mapping for Amount Selection */
   AMOUNT_OPTIONS: [
     {
-      id: "amt-100",
+      id: "amt-10",
       dir: "left",
       dirLabel: "LEFT",
-      title: "Rp 100,000",
-      amount: 100000,
+      title: "$10",
+      amount: 10,
       pan: -0.88,
       pitch: 430,
       audio: [100, 28, 15],
       haptic: [100, 22, 15],
-      spoken: "Left. One hundred thousand rupiah."
+      spoken: "Left. Ten dollars."
     },
     {
-      id: "amt-300", dir: "center", dirLabel: "CENTER", title: "Rp 300,000", amount: 300000,
+      id: "amt-30", dir: "center", dirLabel: "CENTER", title: "$30", amount: 30,
       pan: 0, pitch: 560, audio: [30, 100, 30], haptic: [25, 100, 25],
-      spoken: "Center. Three hundred thousand rupiah."
+      spoken: "Center. Thirty dollars."
     },
     {
-      id: "amt-500", dir: "right", dirLabel: "RIGHT", title: "Rp 500,000", amount: 500000,
+      id: "amt-50", dir: "right", dirLabel: "RIGHT", title: "$50", amount: 50,
       pan: 0.88, pitch: 700, audio: [15, 28, 100], haptic: [15, 22, 100],
-      spoken: "Right. Five hundred thousand rupiah."
+      spoken: "Right. Fifty dollars."
     }
   ],
 
@@ -181,7 +181,7 @@ window.SonicZK.DATA = {
       label: "ATM-SMD-04 — Screen-free cash withdrawal",
       merchantId: "ATM-SMD-04",
       terminalType: "Contactless ATM (screens A, B and C)",
-      amount: 500000,
+      amount: 50,
       receiptTitle: "Cash Withdrawal Authorized",
       receiptSub: "Collect your cash from the ATM slot.",
       dispenseHeadline: "Verified. Take your cash below.",
@@ -194,7 +194,7 @@ window.SonicZK.DATA = {
       label: "Public café — Coffee payment",
       merchantId: "POS-KOPI-SENJA-042",
       terminalType: "Touchscreen checkout",
-      amount: 45000,
+      amount: 4.5,
       receiptTitle: "Payment Authorized",
       receiptSub: "Receipt delivered privately via eyewear.",
       dispenseHeadline: "Verified. Payment complete.",
@@ -207,7 +207,7 @@ window.SonicZK.DATA = {
       label: "Grocery store — Everyday essentials",
       merchantId: "POS-SEGAR-MART-209",
       terminalType: "Self-Checkout Flat-Glass",
-      amount: 128500,
+      amount: 12.85,
       receiptTitle: "Checkout Authorized",
       receiptSub: "Collect your items from the bagging area.",
       dispenseHeadline: "Verified. Take your receipt.",
@@ -220,13 +220,13 @@ window.SonicZK.DATA = {
       label: "Insufficient funds — ZK balance check",
       merchantId: "ATM-ELEKTRONIK-007",
       terminalType: "High-value ATM",
-      amount: 2500000,
+      amount: 250,
       receiptTitle: "Authorization Declined Privately",
       receiptSub: "Balance proof failed without exposing your actual balance.",
       dispenseHeadline: "Declined. Please retry.",
       collectLabel: "NO CASH DISPENSED",
       slotLabel: "SESSION LOCKED",
-      description: "The Rp 1,250,000 balance falls short of Rp 2,500,000. The terminal receives a rejection while the balance stays private."
+      description: "The $125 balance falls short of $250. The terminal receives a rejection while the balance stays private."
     }
   ],
 
@@ -253,7 +253,7 @@ window.SonicZK.DATA = {
       stage: 4,
       code: "04",
       title: "Choose amount",
-      caption: "The user pinches twice at chest level to select Rp 300,000 in the center. Left selects Rp 100,000 and right selects Rp 500,000."
+      caption: "The user pinches twice at chest level to select $30 in the center. Left selects $10 and right selects $50."
     },
     {
       stage: 5,
@@ -307,7 +307,7 @@ window.SonicZK.DATA = {
       num: "04",
       title: "Verify locally and send a simulated zk-SNARK proof",
       goal: "Approve a transaction while keeping the fingerprint, gesture pattern and balance off the ATM.",
-      action: "Run the auto demo. Tap NFC → Left (withdraw cash) → Center (Rp 300,000) → Phone Fingerprint → screen 04 → screen 05 and ATM screen C.",
+      action: "Run the auto demo. Tap NFC → Left (withdraw cash) → Center ($30) → Phone Fingerprint → screen 04 → screen 05 and ATM screen C.",
       proof: "The 192-byte size is illustrative. This simulation does not generate a bank proof.",
       ctaLabel: "Run auto demo",
       actionKey: "auto-demo"
@@ -316,7 +316,7 @@ window.SonicZK.DATA = {
       num: "05",
       title: "Test insufficient funds and export the audit log",
       goal: "Check that the user’s balance stays private when a transaction is declined.",
-      action: "Select Insufficient funds (Rp 2,500,000), run authorization and export the anonymous JSON log from the ZK audit tab.",
+      action: "Select Insufficient funds ($250), run authorization and export the anonymous JSON log from the ZK audit tab.",
       proof: "The funds check shows FAIL. The terminal receives zero bits of the actual balance.",
       ctaLabel: "Test insufficient funds",
       actionKey: "insufficient-test"

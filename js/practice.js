@@ -1,14 +1,20 @@
 /* The game has its own simulated sessions. Never debit the workbench wallet. */
 const el = id => document.getElementById(id);
 const { DATA, AudioEngine: audio } = window.SonicZK;
-const price = value => "Rp " + value.toLocaleString("en-US");
+const price = value => {
+  const n = Number(value || 0);
+  return "$" + n.toLocaleString("en-US", {
+    minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+    maximumFractionDigits: 2
+  });
+};
 const keyDirections = {arrowleft:"left",a:"left",arrowright:"right",d:"right",arrowup:"up",w:"up",arrowdown:"down",s:"down"};
 const steps = {walk:1,tap:2,tapping:2,service:3,amount:3,payment:3,confirm:3,auth:4,verifying:4,collect:5,taking:5,done:5,cancel:0};
 const labels = {up:"↑ Forward", left:"← Left", down:"↓ Back", right:"Right →"};
 const missions = [
-  "Withdraw Rp 300,000. Listen to the amounts before pinching.",
-  "Pay Rp 45,000 for coffee at Kopi Senja.",
-  "Pay Rp 128,500 for groceries at Segar Mart."
+  "Withdraw $30. Listen to the amounts before pinching.",
+  "Pay $4.50 for coffee at Kopi Senja.",
+  "Pay $12.85 for groceries at Segar Mart."
 ];
 
 export function initPractice(stageView) {
@@ -44,14 +50,14 @@ export function initPractice(stageView) {
       tap:["You are within reach. Press Space to tap your phone.", "Tap phone"],
       tapping:["Moving the phone toward the NFC pad.", "Reading NFC…"],
       service:["Left to withdraw cash, center to check your balance, right to pay or transfer. Choose a direction and press Space.", "Confirm service"],
-      amount:["Left for Rp 100,000, center for Rp 300,000, right for Rp 500,000. Choose a direction and press Space.", "Pinch to select"],
+      amount:["Left for $10, center for $30, right for $50. Choose a direction and press Space.", "Pinch to select"],
       payment:[bill + " Choose left to cancel or right to pay, then press Space.", "Confirm choice"],
       confirm:["Selection received.", "Confirming…"],
-      auth:[(bill || "Withdraw Rp 300,000.") + " Press Space to touch the phone sensor.", "Verify fingerprint"],
+      auth:[(bill || "Withdraw $30.") + " Press Space to touch the phone sensor.", "Verify fingerprint"],
       verifying:["Checking on your phone. Wait for authorization.", "Verifying…"],
       collect:["Withdrawal approved. Press Space to collect the cash.", "Collect cash"],
       taking:["Reaching for the cash dispenser.", "Collecting cash…"],
-      done:[(index ? "Payment of " + price(sc.amount) + " approved." : "You collected Rp 300,000.") +
+      done:[(index ? "Payment of " + price(sc.amount) + " approved." : "You collected $30.") +
         " " + completed.size + " of 3 missions complete.", completed.size === 3 ? "Play again" : "Next mission"],
       cancel:["Transaction canceled. Your practice balance is unchanged.", "Try again"]
     }[phase];
@@ -156,13 +162,13 @@ export function initPractice(stageView) {
       return enter("tapping",2);
     }
     if (phase === "service") {
-      if (selected().id === "balance") return hint("Your practice balance is Rp 1,250,000. Choose left to withdraw cash.");
+      if (selected().id === "balance") return hint("Your practice balance is $125. Choose left to withdraw cash.");
       if (selected().id !== "withdraw") return hint("This mission is a cash withdrawal. Choose left.");
       return enter("amount",4,"left");
     }
     if (phase === "amount" || phase === "payment") {
       if (selected().id === "cancel") return cancel();
-      if (phase === "amount" && selected().amount !== 300000) return hint("Try another amount. Choose Rp 300,000 in the center.");
+      if (phase === "amount" && selected().amount !== 30) return hint("Try another amount. Choose $30 in the center.");
       audio.playPinchClick(selected().pan,620);
       return enter("confirm",4,direction);
     }

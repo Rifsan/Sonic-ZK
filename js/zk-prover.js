@@ -51,7 +51,7 @@ window.SonicZK = window.SonicZK || {};
     createChallenge: function (merchantId, amount) {
       return {
         merchant_id: merchantId,
-        amount_idr: amount,
+        amount_usd: amount,
         challenge_nonce: makeNonceHex(16),
         timestamp: new Date().toISOString(),
         protocol: "SONIC-ZK/Groth16-Sim-v2"
@@ -136,7 +136,7 @@ window.SonicZK = window.SonicZK || {};
         auth_method: authMethod,
         sensor_hardware: authMethod === "fingerprint" ? sensorType : "non-biometric fallback",
         auth_secret: "LOCKED IN SECURE ENCLAVE (0 bits transmitted)",
-        wallet_balance_idr: balance,
+        wallet_balance_usd: balance,
         vault_salt: salt,
         gesture_confidence: gestureConfidence.toFixed(1) + "%",
         eeg_focus_index: eegFocus + "%"
@@ -145,7 +145,7 @@ window.SonicZK = window.SonicZK || {};
       const publicPayload = {
         protocol: "Groth16-Sim / BN254",
         merchant_id: merchantId,
-        amount_idr: amount,
+        amount_usd: amount,
         challenge_nonce: nonce,
         nullifier_hash: nullifierHash,
         biometric_exposed: "NONE (0 bits)",

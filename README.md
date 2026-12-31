@@ -23,19 +23,19 @@ Choose a scenario before tapping the **NFC PAD**. Follow guidance via speech, te
 | Scenario | Left | Center | Right |
 | --- | --- | --- | --- |
 | ATM services | Cash withdrawal | Private balance check | Pay or transfer |
-| ATM amounts | Rp 100.000 | Rp 300.000 | Rp 500.000 |
-| Kopi Senja | Cancel | — | Pay Rp 45.000 |
-| Segar Mart | Cancel | — | Pay Rp 128.500 |
+| ATM amounts | $10 | $30 | $50 |
+| Kopi Senja | Cancel | — | Pay $4.50 |
+| Segar Mart | Cancel | — | Pay $12.85 |
 
 - At cashier terminals (POS), the bill amount comes from the terminal. Choose **Pay** to open verification. The **Cancel** button on the phone ends the session without debiting. On the radar and pocket clicker, select a direction and then confirm.
 - At the ATM, checking balance only reads the amount aloud on the personal device. Cash withdrawal and transfer produce distinct receipts.
 - Screen 02 provides simulated fingerprint verification, secret gesture patterns, and pocket clicker sequences. The three-way buttons beneath the radar mimic tactile Bluetooth navigation.
-- The insufficient-balance scenario uses a Rp 2.500.000 test charge. The initial Rp 1.250.000 balance can be restored separately from resetting the session.
+- The insufficient-balance scenario uses a $250 test charge. The initial $125 balance can be restored separately from resetting the session.
 - The **Arsitektur** tab includes three diagrams from SONIC covering gestures, authorization, and the pocket clicker.
 
 ## 3D Practice Missions
 
-Select **Main 3D** from the simulation or open **Simulasi 3D** and pick **ATM**, **Kafe**, or **Minimarket**. Follow the prompts to reach the tactile paving path, move forward four steps, and approach the terminal. Select Rp 300.000 in the ATM mission, then collect the cash. At both cashier counters, confirm the store name and total before paying. Use on-screen buttons or the keyboard.
+Select **Main 3D** from the simulation or open **Simulasi 3D** and pick **ATM**, **Kafe**, or **Minimarket**. Follow the prompts to reach the tactile paving path, move forward four steps, and approach the terminal. Select $30 in the ATM mission, then collect the cash. At both cashier counters, confirm the store name and total before paying. Use on-screen buttons or the keyboard.
 
 | Control | Function |
 | --- | --- |

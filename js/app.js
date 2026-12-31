@@ -16,7 +16,7 @@ window.SonicZK = window.SonicZK || {};
     menuPhase: "service", // service | amount | payment
     activeDir: "left",    // "left" | "center" | "right"
     selectedService: "withdraw",
-    selectedAmount: 300000,
+    selectedAmount: 30,
     authMethod: "fingerprint", // "fingerprint" | "gesture" | "clicker"
     sensorType: "capacitive",  // "capacitive" | "ultrasonic"
     spatialDirection: "left",
@@ -32,14 +32,18 @@ window.SonicZK = window.SonicZK || {};
     eyesFree: false,
     highContrast: false,
     eegLoad: 32,
-    walletBalance: 1250000,
+    walletBalance: 125,
     activeChallenge: null,
     lastProof: null,
     auditLog: []
   };
 
-  function formatIDR(amount) {
-    return "Rp " + Number(amount || 0).toLocaleString("en-US");
+  function formatUSD(amount) {
+    const n = Number(amount || 0);
+    return "$" + n.toLocaleString("en-US", {
+      minimumFractionDigits: Number.isInteger(n) ? 0 : 2,
+      maximumFractionDigits: 2
+    });
   }
 
   function formatTimer(sec) {
@@ -83,9 +87,9 @@ window.SonicZK = window.SonicZK || {};
 
   function guidance() {
     const sc = getScenario();
-    if (sc.payment) return sc.place + ". Total " + formatIDR(sc.amount) + ". Choose left to cancel or right to pay.";
-    if (sc.id === "insufficient-balance") return "Insufficient funds test. Total " + formatIDR(sc.amount) + ".";
-    if (state.menuPhase === "amount") return "Choose an amount. Left for Rp 100,000, center for Rp 300,000 or right for Rp 500,000.";
+    if (sc.payment) return sc.place + ". Total " + formatUSD(sc.amount) + ". Choose left to cancel or right to pay.";
+    if (sc.id === "insufficient-balance") return "Insufficient funds test. Total " + formatUSD(sc.amount) + ".";
+    if (state.menuPhase === "amount") return "Choose an amount. Left for $10, center for $30 or right for $50.";
     return "Choose left to withdraw cash, center to check your balance or right to pay or transfer money.";
   }
 
@@ -96,7 +100,7 @@ window.SonicZK = window.SonicZK || {};
 
   function cancelTransaction() {
     resetSimulation();
-    const message = "Transaction canceled. Your balance is still " + formatIDR(state.walletBalance) + ".";
+    const message = "Transaction canceled. Your balance is still " + formatUSD(state.walletBalance) + ".";
     notifyUser(message);
     window.SonicZK.AudioEngine.guide(message);
     document.getElementById("btn-mobile-nfc-pad").focus({ preventScroll: true });
@@ -352,7 +356,7 @@ window.SonicZK = window.SonicZK || {};
     window.SonicZK.GestureEngine.triggerVisual(dir === "center" ? "pinch" : dir, dir[0].toUpperCase());
     if (state.menuPhase === "amount") state.selectedAmount = opt.amount;
     else state.selectedService = opt.id;
-    const speech = opt.id === "pay" ? getScenario().place + ", " + formatIDR(getTxAmount()) + ". " + opt.spoken : opt.spoken;
+    const speech = opt.id === "pay" ? getScenario().place + ", " + formatUSD(getTxAmount()) + ". " + opt.spoken : opt.spoken;
     audio.playSpatialOption(opt, speech);
     announce(speech);
     appendEventLog("MENU", opt.dirLabel + " · " + opt.title, "audio");
@@ -371,7 +375,7 @@ window.SonicZK = window.SonicZK || {};
     }
     if (state.menuPhase === "service" && state.scenarioId !== "insufficient-balance") {
       if (opt.id === "balance") {
-        const msg = "Private balance " + formatIDR(state.walletBalance) + ".";
+        const msg = "Private balance " + formatUSD(state.walletBalance) + ".";
         if (state.perspective === "user") {
           document.getElementById("phone-bill").textContent = msg;
           window.SonicZK.AudioEngine.guide(msg);
@@ -388,7 +392,7 @@ window.SonicZK = window.SonicZK || {};
       renderSpatialMenu();
       return;
     }
-    const msg = "Confirm " + formatIDR(getTxAmount()) + " with " + getAuthMeta().shortLabel + ".";
+    const msg = "Confirm " + formatUSD(getTxAmount()) + " with " + getAuthMeta().shortLabel + ".";
     notifyUser(msg);
     window.SonicZK.AudioEngine.guide(msg);
     const target = state.authMethod === "fingerprint" ? "#btn-fp-verify" : "[data-auth-pane].is-active button";
@@ -452,8 +456,8 @@ window.SonicZK = window.SonicZK || {};
     const ctxAmount = document.getElementById("ctx-amount");
     const ctxBalance = document.getElementById("ctx-balance");
     if (ctxMerchant) ctxMerchant.textContent = sc.merchantId;
-    if (ctxAmount) ctxAmount.textContent = formatIDR(txAmount);
-    if (ctxBalance) ctxBalance.textContent = formatIDR(state.walletBalance);
+    if (ctxAmount) ctxAmount.textContent = formatUSD(txAmount);
+    if (ctxBalance) ctxBalance.textContent = formatUSD(state.walletBalance);
 
     document.getElementById("panel-simulasi").classList.toggle("at-checkout", Boolean(sc.payment));
   }
@@ -495,7 +499,7 @@ window.SonicZK = window.SonicZK || {};
 
     if (rHeader) rHeader.classList.toggle("is-rejected", !isOk);
     if (rBadge) rBadge.textContent = isOk ? "✓ AUTHORIZED" : "✕ REJECTED PRIVATELY";
-    if (rAmt) rAmt.textContent = formatIDR(txAmount);
+    if (rAmt) rAmt.textContent = formatUSD(txAmount);
     if (rTitle) rTitle.textContent = isOk ? sc.receiptTitle : "Authorization Declined Privately";
     if (rSub) {
       rSub.textContent = isOk ? sc.receiptSub : "Verification failed or funds were insufficient. Your data stays private.";
@@ -557,7 +561,7 @@ window.SonicZK = window.SonicZK || {};
       privBox.textContent = JSON.stringify({
         auth_method: state.authMethod,
         sensor_type: state.authMethod === "fingerprint" ? state.sensorType : "fallback",
-        wallet_balance_idr: state.walletBalance,
+        wallet_balance_usd: state.walletBalance,
         secret_storage: "Secure Enclave / TEE (local)"
       }, null, 2);
 
@@ -605,9 +609,9 @@ window.SonicZK = window.SonicZK || {};
     }
 
     const walletEl = document.getElementById("private-wallet-balance");
-    if (walletEl) walletEl.textContent = formatIDR(state.walletBalance);
+    if (walletEl) walletEl.textContent = formatUSD(state.walletBalance);
     const ctxBal = document.getElementById("ctx-balance");
-    if (ctxBal) ctxBal.textContent = formatIDR(state.walletBalance);
+    if (ctxBal) ctxBal.textContent = formatUSD(state.walletBalance);
   }
 
   /* ----------------------------------------------------------------------
@@ -659,7 +663,7 @@ window.SonicZK = window.SonicZK || {};
     const session = state.activeChallenge;
     const sc = getScenario();
     const txAmount = getTxAmount();
-    session.amount_idr = txAmount;
+    session.amount_usd = txAmount;
     const auth = getAuthMeta();
     let tokenToUse = overrideToken;
     if (!tokenToUse) {
@@ -957,7 +961,7 @@ window.SonicZK = window.SonicZK || {};
           '<td class="mono">' + row.timestamp + '</td>' +
           '<td class="mono">' + row.merchantId + '</td>' +
           '<td>' + row.authMethod + '</td>' +
-          '<td class="mono">' + formatIDR(row.amount) + '</td>' +
+          '<td class="mono">' + formatUSD(row.amount) + '</td>' +
           '<td class="mono">' + row.nullifierShort + '</td>' +
           '<td class="mono">' + row.proofSizeBytes + ' B / ' + row.provingTimeMs + ' ms</td>' +
           '<td><span class="badge ' + badgeCls + '">' + row.status + '</span></td>' +
@@ -1015,7 +1019,7 @@ window.SonicZK = window.SonicZK || {};
     const sel = document.getElementById("scenario-select");
     if (sel) {
       sel.innerHTML = window.SonicZK.DATA.SCENARIOS.map(function (s) {
-        const cost = s.id === "atm-withdraw" ? "" : " (" + formatIDR(s.amount) + ")";
+        const cost = s.id === "atm-withdraw" ? "" : " (" + formatUSD(s.amount) + ")";
         return '<option value="' + s.id + '">' + s.label + cost + '</option>';
       }).join("");
       sel.value = state.scenarioId;
@@ -1246,7 +1250,7 @@ window.SonicZK = window.SonicZK || {};
         if (state.isProving) return;
         state.walletBalance = window.SonicZK.DATA.DEFAULT_WALLET.privateBalance;
         window.SonicZK.ZKProver.resetNullifiers();
-        appendEventLog("WALLET", "Simulated balance restored to Rp 1,250,000.", "zk");
+        appendEventLog("WALLET", "Simulated balance restored to $125.", "zk");
         renderTelemetry();
         renderZkInspector();
       });

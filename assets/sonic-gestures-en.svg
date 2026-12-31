@@ -30,13 +30,13 @@
   <text x="261" y="182" class="note">Three-way audio menu</text>
   <rect class="card" x="16" y="202" width="170" height="70" rx="10"/>
   <text x="101" y="231" class="heading">LEFT</text>
-  <text x="101" y="253" class="body">Rp 100,000</text>
+  <text x="101" y="253" class="body">$10</text>
   <rect class="active" x="233" y="202" width="170" height="70" rx="10"/>
   <text x="318" y="231" class="heading">CENTER</text>
-  <text x="318" y="253" class="body">Rp 300,000</text>
+  <text x="318" y="253" class="body">$30</text>
   <rect class="card" x="450" y="202" width="170" height="70" rx="10"/>
   <text x="535" y="231" class="heading">RIGHT</text>
-  <text x="535" y="253" class="body">Rp 500,000</text>
+  <text x="535" y="253" class="body">$50</text>
   <path class="link" d="M318 272V340"/>
   <text x="410" y="311" class="note">Confirm selection</text>
   <rect class="active" x="157" y="340" width="322" height="100" rx="10"/>
